@@ -49,6 +49,7 @@ whobroke demo
 
 ## Limits
 - pytest only, one test at a time.
+- Checks committed changes only, so commit your work first.
 - Large diffs are slow, since each part is tried in turn.
 - The reported lines are one set that fixes the test, not always the only one.
 
