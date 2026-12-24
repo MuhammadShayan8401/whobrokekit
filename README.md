@@ -1,5 +1,7 @@
 # WhoBrokeKit
 
+![CI](https://github.com/MuhammadShayan8401/whobrokekit/actions/workflows/ci.yml/badge.svg)
+
 **Did your change break that test? Get proof, not a guess.**
 
 No AI key, no server, no account. It runs on your machine.
@@ -22,8 +24,10 @@ it undoes parts of the diff until it finds the lines that matter.
 ## Quick start
 Needs Git and Python 3.9+.
 
-    pip install -e ".[dev]"
-    whobroke demo
+```
+pip install "git+https://github.com/MuhammadShayan8401/whobrokekit" pytest
+whobroke demo
+```
 
 ## Usage
 
