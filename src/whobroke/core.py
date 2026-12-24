@@ -1,4 +1,4 @@
-"""Run one pytest test on two commits and compare the results."""
+"""Run one pytest or Vitest test on two commits and compare the results."""
 import os
 import re
 import shutil
@@ -7,6 +7,8 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+from .vitest import link_modules, run_vitest, unlink_modules
+
 
 def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], check=True,
@@ -14,18 +16,28 @@ def git(repo, *args):
 
 
 @contextmanager
-def checkout(repo, ref):
+def checkout(repo, ref, test):
     """Temporary copy of the repo at `ref`; your working folder is not touched."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "tree"
         git(repo, "worktree", "add", "--detach", str(path), ref)
+        links = []
         try:
+            if not is_python(test):
+                links = link_modules(repo, path, test.partition("::")[0])
             yield path
         finally:
+            unlink_modules(links)  # first, so removal never touches the real packages
             git(repo, "worktree", "remove", "--force", str(path))
 
 
+def is_python(test):
+    return test.partition("::")[0].endswith(".py")
+
+
 def run_test(tree, test, python, timeout):
+    if not is_python(test):
+        return run_vitest(tree, test, timeout)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
                PYTHONPATH=os.pathsep.join([str(tree / "src"), str(tree)]))
     try:
@@ -39,7 +51,7 @@ def run_test(tree, test, python, timeout):
 
 
 def run_many(repo, ref, test, runs, python, timeout):
-    with checkout(repo, ref) as tree:
+    with checkout(repo, ref, test) as tree:
         return [run_test(tree, test, python, timeout) for _ in range(runs)]
 
 
@@ -88,7 +100,7 @@ def location(header, hunk):
 def passes_without(tree, hunks, test, runs, python, timeout):
     """Undo `hunks` in a clean copy of the new code. True only if every run passes."""
     git(tree, "reset", "--hard", "-q")
-    git(tree, "clean", "-fdq")
+    git(tree, "clean", "-fdq", "-e", "node_modules")
     done = subprocess.run(["git", "-C", str(tree), "apply", "-R", "--unidiff-zero", "-"],
                           input=build_patch(hunks), capture_output=True)
     if done.returncode:
@@ -99,7 +111,7 @@ def passes_without(tree, hunks, test, runs, python, timeout):
 def find_culprits(repo, base, head, test, runs, python, timeout):
     """Smallest set of changes (found greedily) whose removal makes the test pass."""
     culprits = split_hunks(repo, base, head)
-    with checkout(repo, head) as tree:
+    with checkout(repo, head, test) as tree:
         if not culprits or not passes_without(tree, culprits, test, runs, python, timeout):
             return []
         for hunk in list(culprits):

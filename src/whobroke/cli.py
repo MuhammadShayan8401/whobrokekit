@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 from . import __version__
-from .core import find_culprits, resolve_python, run_many, verdict
+from .core import find_culprits, is_python, resolve_python, run_many, verdict
 from .demo import demo_repo
 
 EXIT_CODES = {"unrelated": 0, "related": 1, "flaky": 2, "unsure": 2}
@@ -16,7 +16,7 @@ def parse_args(argv):
     sub = parser.add_subparsers(dest="command", required=True)
     a = sub.add_parser("analyze", help="check whether a change broke a test",
                        epilog="Exit codes: 0 unrelated, 1 related, 2 flaky or unsure, 3 setup error.")
-    a.add_argument("--test", required=True, help="e.g. tests/test_app.py::test_total")
+    a.add_argument("--test", required=True, help="tests/test_app.py::test_total or src/app.test.ts::adds numbers")
     a.add_argument("--repo", default=".")
     a.add_argument("--base", default="HEAD~1", help="commit before the change")
     a.add_argument("--head", default="HEAD", help="commit after the change")
@@ -46,7 +46,7 @@ def main(argv=None):
         except FileNotFoundError:
             return fail("Git is not installed or not on PATH")
     python = resolve_python(args.python)
-    if not python:
+    if not python and is_python(args.test):
         return fail(f"Python not found: {args.python}")
     try:
         base, head = (run_many(args.repo, ref, args.test, args.runs, python, args.timeout)

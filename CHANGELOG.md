@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+- Vitest support for JavaScript and TypeScript tests, including packages in subfolders
+- An unhandled error in Vitest counts as a failure, as it does in CI
+
 ## 0.1.0
 First release.
 - Runs one pytest test before and after a change, several times

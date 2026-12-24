@@ -30,6 +30,13 @@ whobroke demo
 
 ## Usage
 
+The file type picks the runner: `.py` uses pytest, anything else uses Vitest.
+
+For Vitest, run `npm install` in your project first. Both commits use those installed
+packages, so dependency changes are not tested. You need Node.js.
+
+    whobroke analyze --test src/math.test.ts::"adds numbers"
+
     whobroke analyze --test tests/test_app.py::test_total --base main --head HEAD
 
 | Option | Meaning | Default |
@@ -47,7 +54,7 @@ whobroke demo
 | 3 | setup error |
 
 ## Limits
-- pytest only, one test at a time.
+- pytest and Vitest only, one test or test file at a time.
 - Checks committed changes only, so commit your work first.
 - Large diffs are slow, since each part is tried in turn.
 - The reported lines are one set that fixes the test, not always the only one.
