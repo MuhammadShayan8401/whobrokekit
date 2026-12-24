@@ -22,8 +22,7 @@ it undoes parts of the diff until it finds the lines that matter.
 > Only use it on code you trust.
 
 ## Quick start
-Needs Git and Python 3.9+.
-
+Needs Git and Python 3.10+.
 ```
 pip install "git+https://github.com/MuhammadShayan8401/whobrokekit" pytest
 whobroke demo
