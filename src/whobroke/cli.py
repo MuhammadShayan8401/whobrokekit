@@ -8,6 +8,7 @@ from . import __version__
 from .config import SetupError
 from .core import find_culprits, git, is_python, missing_files, resolve_python, run_many, snapshot, verdict
 from .demo import demo_repo
+from .discover import find_failures
 from .doctor import doctor
 from .ignored import inside
 from .report import markdown
@@ -21,7 +22,10 @@ def parse_args(argv):
     sub = parser.add_subparsers(dest="command", required=True)
     a = sub.add_parser("analyze", help="check whether a change broke a test",
                        epilog="Exit codes: 0 unrelated, 1 related, 2 flaky or unsure, 3 setup error.")
-    a.add_argument("--test", required=True, help="tests/test_app.py::test_total or src/app.test.ts::adds numbers")
+    a.add_argument("--test", help="one test, e.g. tests/test_app.py::test_total or src/app.test.ts::adds; "
+                                  "leave out to check every failing pytest test")
+    a.add_argument("--max-tests", type=int, default=20, help="most failing tests to check")
+    a.add_argument("--suite-timeout", type=int, default=1800, help="seconds to find the failures")
     a.add_argument("--repo", default=".")
     a.add_argument("--base", help="commit before the change (default: HEAD~1)")
     a.add_argument("--head", default="HEAD", help="commit after the change")
@@ -40,6 +44,8 @@ def parse_args(argv):
     args = parser.parse_args(argv)
     if args.command == "analyze" and args.runs < 1:
         parser.error("--runs must be at least 1")
+    if args.command == "analyze" and args.max_tests < 1:
+        parser.error("--max-tests must be at least 1")
     return args
 
 
@@ -60,27 +66,23 @@ def main(argv=None):
     if args.command == "doctor":
         return 0 if doctor(args.repo, args.python) else 3
     python = resolve_python(args.python)
-    if not python and is_python(args.test):
+    if not python and (not args.test or is_python(args.test)):
         return fail(f"Python not found: {args.python}")
     try:
         before = args.base or ("HEAD" if args.uncommitted else "HEAD~1")
         after = snapshot(args.repo) if args.uncommitted else args.head
-        def both(extra=()):
-            return [run_many(args.repo, ref, args.test, args.runs, python, args.timeout, extra)
-                    for ref in (before, after)]
-
-        base, head = both()
-        label, why = verdict(base, head)
-        copied = []
-        if args.copy_ignored and set(base) == set(head) == {"fail"} and missing_files(base, head):
-            root = git(args.repo, "rev-parse", "--show-toplevel")
-            copied = [n for n in missing_files(base, head) if inside(root, n)]
-            base, head = both(copied)
-            label, why = verdict(base, head)
-        culprits = []
-        if label == "related":
-            culprits = find_culprits(args.repo, before, after, args.test,
-                                     args.runs, python, args.timeout, copied)
+        if args.test:
+            tests = [args.test]
+        else:
+            if not args.json:
+                print("Running the test suite to find failures...", flush=True)
+            tests = find_failures(args.repo, after, python, args.suite_timeout)
+        skipped = tests[args.max_tests:]
+        results = []
+        for number, test in enumerate(tests[:args.max_tests], 1):
+            if not args.test and not args.json:
+                print(f"Checking {number}/{len(tests) - len(skipped)}: {test}", flush=True)
+            results.append(analyze(args, python, before, after, test))
     except FileNotFoundError:
         return fail("Git is not installed or not on PATH")
     except subprocess.CalledProcessError as e:
@@ -88,35 +90,86 @@ def main(argv=None):
         return fail(stderr.strip())
     except (ValueError, SetupError) as e:
         return fail(str(e))
+
     if args.report:
+        text = "\n".join(markdown(r["test"], r["verdict"], r["reason"], r["base"], r["head"],
+                                  r["culprits"], r["copied"]) for r in results)
         try:
-            Path(args.report).write_text(
-                markdown(args.test, label, why, base, head, culprits, copied), encoding="utf-8")
+            Path(args.report).write_text(text or "No failing tests.\n", encoding="utf-8")
         except OSError as e:
             return fail(f"could not save the report: {e}")
 
     if args.json:
-        print(json.dumps({"verdict": label, "reason": why, "base": base,
-                          "head": head, "culprits": culprits, "copied": copied,
-                          "output": {n: next((x.output for x in r if x != "pass"), "")
-                                     for n, r in (("base", base), ("head", head))}}, indent=2))
+        data = [as_json(r) for r in results]
+        print(json.dumps(data[0] if args.test else {"results": data, "not_checked": skipped}, indent=2))
+    elif args.test:
+        show(results[0])
     else:
+        summarize(results, skipped)
+    labels = {r["verdict"] for r in results}
+    if "related" in labels:
+        return 1
+    return 2 if labels & {"flaky", "unsure"} or skipped else 0
+
+
+def analyze(args, python, before, after, test):
+    def both(extra=()):
+        return [run_many(args.repo, ref, test, args.runs, python, args.timeout, extra)
+                for ref in (before, after)]
+
+    base, head = both()
+    label, why = verdict(base, head)
+    copied = []
+    if args.copy_ignored and set(base) == set(head) == {"fail"} and missing_files(base, head):
+        root = git(args.repo, "rev-parse", "--show-toplevel")
+        copied = [n for n in missing_files(base, head) if inside(root, n)]
+        base, head = both(copied)
+        label, why = verdict(base, head)
+    culprits = []
+    if label == "related":
+        culprits = find_culprits(args.repo, before, after, test, args.runs, python, args.timeout, copied)
+    return {"test": test, "verdict": label, "reason": why, "base": base, "head": head,
+            "culprits": culprits, "copied": copied}
+
+
+def as_json(result):
+    output = {name: next((x.output for x in result[name] if x != "pass"), "")
+              for name in ("base", "head")}
+    return dict(result, output=output)
+
+
+def show(result):
+    base, head, label, culprits = result["base"], result["head"], result["verdict"], result["culprits"]
+    for name, r in (("base", base), ("head", head)):
+        print(f"{name}: {r.count('pass')} passed, {r.count('fail')} failed, {r.count('error')} errors")
+    print(f"\nVerdict: {label.upper()}\n{result['reason']}")
+    if result["copied"]:
+        print(f"Reran with these gitignored files copied to both sides: {', '.join(result['copied'])}")
+    if label in ("unsure", "flaky"):
         for name, r in (("base", base), ("head", head)):
-            print(f"{name}: {r.count('pass')} passed, {r.count('fail')} failed, {r.count('error')} errors")
-        print(f"\nVerdict: {label.upper()}\n{why}")
-        if copied:
-            print(f"Reran with these gitignored files copied to both sides: {', '.join(copied)}")
-        if label in ("unsure", "flaky"):
-            for name, r in (("base", base), ("head", head)):
-                bad = next((x for x in r if x != "pass" and x.output), None)
-                if bad:
-                    print(f"\n--- last output on {name} ---\n{bad.output}")
-        if culprits:
-            print("\nUndoing these changes makes the test pass:")
-            print("\n".join(f"  {c}" for c in culprits))
-        elif label == "related":
-            print("\nCould not narrow it down to specific lines.")
-    return EXIT_CODES[label]
+            bad = next((x for x in r if x != "pass" and x.output), None)
+            if bad:
+                print(f"\n--- last output on {name} ---\n{bad.output}")
+    if culprits:
+        print("\nUndoing these changes makes the test pass:")
+        print("\n".join(f"  {c}" for c in culprits))
+    elif label == "related":
+        print("\nCould not narrow it down to specific lines.")
+
+
+def summarize(results, skipped):
+    if not results and not skipped:
+        print("No failing tests.")
+        return
+    print(f"\n{len(results) + len(skipped)} failing")
+    for r in results:
+        print(f"\n{r['verdict'].upper():<10}{r['test']}\n          {r['reason']}")
+        if r["culprits"]:
+            print("          Lines: " + ", ".join(r["culprits"]))
+        if r["copied"]:
+            print("          Copied to both sides: " + ", ".join(r["copied"]))
+    if skipped:
+        print(f"\n{len(skipped)} more not checked. Raise --max-tests to include them.")
 
 
 if __name__ == "__main__":

@@ -6,4 +6,6 @@ class Outcome(str):
         self.output = "\n".join(output.strip().splitlines()[-15:])
         self.signature = frozenset(signature)
         self.missing = frozenset()
+        self.collection = False
+        self.absent = False
         return self

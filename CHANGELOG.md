@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+- `whobroke analyze` without `--test` finds every failing pytest test and checks each one
+- A change that stops a test file from loading is now related
+
 ## 0.3.1
 - A test that fails before and after is now unsure when gitignored files such as `.env` are missing
 - `--copy-ignored` reruns both sides with your gitignored files when a test fails before and after

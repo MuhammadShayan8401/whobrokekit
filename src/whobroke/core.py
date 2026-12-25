@@ -82,7 +82,11 @@ def run_test(tree, test, python, timeout):
         return Outcome("error", f"Timed out after {timeout} seconds.")
     # pytest: 0 passed, 1 tests failed, anything else means it did not run properly
     status = {0: "pass", 1: "fail"}.get(done.returncode, "error")
-    return Outcome(status, done.stdout + done.stderr, pytest_signature(done.stdout, tree))
+    outcome = Outcome(status, done.stdout + done.stderr, pytest_signature(done.stdout, tree))
+    # The test file itself cannot be imported, e.g. the change broke an import.
+    outcome.collection = done.returncode == 2 and "error" in done.stdout.lower() and "collecting" in done.stdout
+    outcome.absent = done.returncode == 4 and "not found" in done.stdout + done.stderr
+    return outcome
 
 
 def pytest_signature(output, tree):
@@ -110,6 +114,10 @@ def missing_files(base, head):
 
 def verdict(base, head):
     b, h = set(base), set(head)
+    if b == {"pass"} and h == {"error"} and all(getattr(r, "collection", False) for r in head):
+        return "related", "The test file loads before the change and fails to load after it."
+    if h == {"fail"} and all(getattr(r, "absent", False) for r in base):
+        return "unsure", "This test does not exist before the change, so there is nothing to compare."
     if "error" in b | h:
         return "unsure", "The test could not run properly on one of the commits."
     if len(h) > 1 or len(b) > 1:
