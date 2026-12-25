@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from .outcome import Outcome
+
 
 def project_dir(repo, test_file):
     """Nearest folder above the test file that has a package.json (handles monorepos)."""
@@ -47,6 +49,14 @@ def classify(returncode, report):
     return "pass" if returncode == 0 else "fail"
 
 
+def failure_messages(report):
+    messages = []
+    for suite in report.get("testResults", []):
+        failed = [m for t in suite.get("assertionResults", []) for m in t.get("failureMessages") or []]
+        messages += failed or ([suite["message"]] if suite.get("message") else [])
+    return messages
+
+
 def run_vitest(tree, test, timeout):
     file, _, name = test.partition("::")
     folder = project_dir(tree, file)
@@ -55,7 +65,7 @@ def run_vitest(tree, test, timeout):
                   if (d / "node_modules/vitest/vitest.mjs").exists()), None)
     node = shutil.which("node")
     if not entry or not node:
-        return "error"
+        return Outcome("error", "Node.js or Vitest not found. Run `npm install` first.")
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp) / "report.json"
         command = [node, str(entry), "run", Path(file).relative_to(folder).as_posix(),
@@ -63,8 +73,20 @@ def run_vitest(tree, test, timeout):
         if name:
             command += ["-t", re.sub(r"([.*+?^${}()|\[\]\\])", r"\\\1", name)]
         try:
-            code = subprocess.run(command, cwd=cwd, capture_output=True, timeout=timeout,
-                                  env=dict(os.environ, CI="1")).returncode
-            return classify(code, json.loads(output.read_text(encoding="utf-8")))
-        except (subprocess.TimeoutExpired, OSError, ValueError):
-            return "error"
+            done = subprocess.run(command, cwd=cwd, capture_output=True, timeout=timeout,
+                                  text=True, encoding="utf-8", errors="replace",
+                                  env=dict(os.environ, CI="1", NO_COLOR="1"))
+            report = json.loads(output.read_text(encoding="utf-8"))
+        except subprocess.TimeoutExpired:
+            return Outcome("error", f"Timed out after {timeout} seconds.")
+        except (OSError, ValueError):
+            text = done.stdout + done.stderr if "done" in locals() else "Vitest could not start."
+            return Outcome("error", text)
+    status = classify(done.returncode, report)
+    messages = failure_messages(report)
+    text = "\n".join(messages) or done.stderr or done.stdout
+    text = "\n".join(line for line in text.splitlines()  # drop stack traces and report noise
+                     if not line.lstrip().startswith("at ") and "JSON report written" not in line)
+    if status == "error" and not messages:
+        text = "No test ran. Check the file path and test name.\n" + text
+    return Outcome(status, text, [m.splitlines()[0] for m in messages if m.strip()])

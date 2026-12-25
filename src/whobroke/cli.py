@@ -64,11 +64,18 @@ def main(argv=None):
 
     if args.json:
         print(json.dumps({"verdict": label, "reason": why, "base": base,
-                          "head": head, "culprits": culprits}, indent=2))
+                          "head": head, "culprits": culprits,
+                          "output": {n: next((x.output for x in r if x != "pass"), "")
+                                     for n, r in (("base", base), ("head", head))}}, indent=2))
     else:
         for name, r in (("base", base), ("head", head)):
             print(f"{name}: {r.count('pass')} passed, {r.count('fail')} failed, {r.count('error')} errors")
         print(f"\nVerdict: {label.upper()}\n{why}")
+        if label in ("unsure", "flaky"):
+            for name, r in (("base", base), ("head", head)):
+                bad = next((x for x in r if x != "pass" and x.output), None)
+                if bad:
+                    print(f"\n--- last output on {name} ---\n{bad.output}")
         if culprits:
             print("\nUndoing these changes makes the test pass:")
             print("\n".join(f"  {c}" for c in culprits))

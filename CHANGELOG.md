@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+- Shows the test output when a verdict is unsure or flaky
+- A test that fails before and after with different errors is now unsure, not unrelated
+
 ## 0.2.0
 - Vitest support for JavaScript and TypeScript tests, including packages in subfolders
 - An unhandled error in Vitest counts as a failure, as it does in CI

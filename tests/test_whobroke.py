@@ -49,3 +49,13 @@ def test_harmless_change(tmp_path, capsys):
 ])
 def test_verdict(base, head, expected):
     assert verdict(base, head)[0] == expected
+
+
+def test_different_errors_are_not_called_unrelated(tmp_path, capsys):
+    broken = "def total(a, b):\n    raise KeyError('new')\n\n\ndef name():\n    return 'x'\n"
+    make_repo(tmp_path, broken)
+    (tmp_path / "app.py").write_text(broken.replace("KeyError('new')", "TypeError('newer')"))
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qam", "other"], check=True)
+    code, result = analyze(tmp_path, capsys)
+    assert (code, result["verdict"]) == (2, "unsure")
+    assert "TypeError" in result["output"]["head"]

@@ -7,6 +7,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+from .outcome import Outcome
 from .vitest import link_modules, run_vitest, unlink_modules
 
 
@@ -41,13 +42,20 @@ def run_test(tree, test, python, timeout):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
                PYTHONPATH=os.pathsep.join([str(tree / "src"), str(tree)]))
     try:
-        code = subprocess.run([python, "-m", "pytest", test, "-q", "-p", "no:cacheprovider"],
-                              cwd=tree, env=env, capture_output=True,
-                              timeout=timeout).returncode
+        done = subprocess.run([python, "-m", "pytest", test, "-q", "-p", "no:cacheprovider"],
+                              cwd=tree, env=env, capture_output=True, text=True,
+                              errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
-        return "error"
+        return Outcome("error", f"Timed out after {timeout} seconds.")
     # pytest: 0 passed, 1 tests failed, anything else means it did not run properly
-    return {0: "pass", 1: "fail"}.get(code, "error")
+    status = {0: "pass", 1: "fail"}.get(done.returncode, "error")
+    return Outcome(status, done.stdout + done.stderr, pytest_signature(done.stdout, tree))
+
+
+def pytest_signature(output, tree):
+    """The error lines, without details that change between checkouts."""
+    lines = [line for line in output.splitlines() if line.startswith("E ")]
+    return [re.sub(r"0x[0-9a-fA-F]+", "0x", line.replace(str(tree), "")) for line in lines]
 
 
 def run_many(repo, ref, test, runs, python, timeout):
@@ -63,9 +71,14 @@ def verdict(base, head):
         return "flaky", "The same code gave different results."
     if h == {"pass"}:
         return "unsure", "The failure did not reproduce on the new commit."
+    if b == {"fail"}:
+        before, after = (set().union(*(getattr(r, "signature", ()) for r in runs))
+                         for runs in (base, head))
+        if before and after and before.isdisjoint(after):
+            return "unsure", "Fails before and after, but with different errors."
     if b == {"pass"}:
         return "related", "Passes before the change and fails after it."
-    return "unrelated", "Already failing before the change (compare the errors to be sure)."
+    return "unrelated", "Already failing before the change."
 
 
 def split_hunks(repo, base, head):
