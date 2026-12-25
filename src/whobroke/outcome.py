@@ -5,4 +5,5 @@ class Outcome(str):
         self = super().__new__(cls, status)
         self.output = "\n".join(output.strip().splitlines()[-15:])
         self.signature = frozenset(signature)
+        self.missing = frozenset()
         return self

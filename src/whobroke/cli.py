@@ -6,9 +6,10 @@ from pathlib import Path
 
 from . import __version__
 from .config import SetupError
-from .core import find_culprits, is_python, resolve_python, run_many, snapshot, verdict
+from .core import find_culprits, git, is_python, missing_files, resolve_python, run_many, snapshot, verdict
 from .demo import demo_repo
 from .doctor import doctor
+from .ignored import inside
 from .report import markdown
 
 EXIT_CODES = {"unrelated": 0, "related": 1, "flaky": 2, "unsure": 2}
@@ -25,6 +26,8 @@ def parse_args(argv):
     a.add_argument("--base", help="commit before the change (default: HEAD~1)")
     a.add_argument("--head", default="HEAD", help="commit after the change")
     a.add_argument("--uncommitted", action="store_true", help="test your uncommitted work against HEAD")
+    a.add_argument("--copy-ignored", action="store_true",
+                   help="if it fails both times, rerun with your gitignored files (runs with your real settings)")
     a.add_argument("--report", metavar="FILE", help="also save a Markdown report")
     a.add_argument("--runs", type=int, default=3)
     a.add_argument("--timeout", type=int, default=300, help="seconds per test run")
@@ -62,13 +65,22 @@ def main(argv=None):
     try:
         before = args.base or ("HEAD" if args.uncommitted else "HEAD~1")
         after = snapshot(args.repo) if args.uncommitted else args.head
-        base, head = (run_many(args.repo, ref, args.test, args.runs, python, args.timeout)
-                      for ref in (before, after))
+        def both(extra=()):
+            return [run_many(args.repo, ref, args.test, args.runs, python, args.timeout, extra)
+                    for ref in (before, after)]
+
+        base, head = both()
         label, why = verdict(base, head)
+        copied = []
+        if args.copy_ignored and set(base) == set(head) == {"fail"} and missing_files(base, head):
+            root = git(args.repo, "rev-parse", "--show-toplevel")
+            copied = [n for n in missing_files(base, head) if inside(root, n)]
+            base, head = both(copied)
+            label, why = verdict(base, head)
         culprits = []
         if label == "related":
             culprits = find_culprits(args.repo, before, after, args.test,
-                                     args.runs, python, args.timeout)
+                                     args.runs, python, args.timeout, copied)
     except FileNotFoundError:
         return fail("Git is not installed or not on PATH")
     except subprocess.CalledProcessError as e:
@@ -79,19 +91,21 @@ def main(argv=None):
     if args.report:
         try:
             Path(args.report).write_text(
-                markdown(args.test, label, why, base, head, culprits), encoding="utf-8")
+                markdown(args.test, label, why, base, head, culprits, copied), encoding="utf-8")
         except OSError as e:
             return fail(f"could not save the report: {e}")
 
     if args.json:
         print(json.dumps({"verdict": label, "reason": why, "base": base,
-                          "head": head, "culprits": culprits,
+                          "head": head, "culprits": culprits, "copied": copied,
                           "output": {n: next((x.output for x in r if x != "pass"), "")
                                      for n, r in (("base", base), ("head", head))}}, indent=2))
     else:
         for name, r in (("base", base), ("head", head)):
             print(f"{name}: {r.count('pass')} passed, {r.count('fail')} failed, {r.count('error')} errors")
         print(f"\nVerdict: {label.upper()}\n{why}")
+        if copied:
+            print(f"Reran with these gitignored files copied to both sides: {', '.join(copied)}")
         if label in ("unsure", "flaky"):
             for name, r in (("base", base), ("head", head)):
                 bad = next((x for x in r if x != "pass" and x.output), None)

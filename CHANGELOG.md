@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+- A test that fails before and after is now unsure when gitignored files such as `.env` are missing
+- `--copy-ignored` reruns both sides with your gitignored files when a test fails before and after
+- `setup.copy` copies chosen files into the temporary checkouts
+- Thanks to Yash Parmar for reporting the problem
+
 ## 0.3.0
 - `whobroke.toml` setup and teardown commands
 - Jest support

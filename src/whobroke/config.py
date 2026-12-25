@@ -18,12 +18,12 @@ def load_config(root):
     path = Path(root) / "whobroke.toml"
     data = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     setup = data.get("setup", {})
-    config = {"run": setup.get("run", []), "teardown": setup.get("teardown", []),
+    config = {"run": setup.get("run", []), "teardown": setup.get("teardown", []), "copy": setup.get("copy", []),
               "timeout": setup.get("timeout", 600),
               "link": setup.get("use_installed_node_modules"), "env": data.get("env", {})}
-    for key in ("run", "teardown"):
+    for key in ("run", "teardown", "copy"):
         if not isinstance(config[key], list) or not all(isinstance(c, str) for c in config[key]):
-            raise ValueError(f"whobroke.toml: setup.{key} must be a list of commands")
+            raise ValueError(f"whobroke.toml: setup.{key} must be a list of strings")
     if config["link"] is None:
         # Linking by default next to `npm ci` would let it empty your real node_modules.
         config["link"] = not config["run"]

@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .config import SetupError, load_config, run_commands
+from .ignored import copy_files, ignored_files
 from .javascript import link_modules, run_js, unlink_modules
 from .outcome import Outcome
 
@@ -18,7 +19,7 @@ def git(repo, *args):
 
 
 @contextmanager
-def checkout(repo, ref, test, config=None):
+def checkout(repo, ref, test, config=None, extra=()):
     """Temporary copy of the repo at `ref`; your working folder is not touched."""
     config = config or load_config(git(repo, "rev-parse", "--show-toplevel"))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -28,6 +29,7 @@ def checkout(repo, ref, test, config=None):
         try:
             if not is_python(test) and config["link"]:
                 links = link_modules(repo, path, test.partition("::")[0])
+            copy_files(git(repo, "rev-parse", "--show-toplevel"), path, [*config["copy"], *extra])
             run_commands(config["run"], path, config)
             yield path
         finally:
@@ -89,12 +91,21 @@ def pytest_signature(output, tree):
     return [re.sub(r"0x[0-9a-fA-F]+", "0x", line.replace(str(tree), "")) for line in lines]
 
 
-def run_many(repo, ref, test, runs, python, timeout):
+def run_many(repo, ref, test, runs, python, timeout, extra=()):
     try:
-        with checkout(repo, ref, test) as tree:
-            return [run_test(tree, test, python, timeout) for _ in range(runs)]
+        root = git(repo, "rev-parse", "--show-toplevel")
+        with checkout(repo, ref, test, extra=extra) as tree:
+            missing = frozenset(n for n in ignored_files(root) if not (tree / n).exists())
+            results = [run_test(tree, test, python, timeout) for _ in range(runs)]
+            for result in results:
+                result.missing = missing
+            return results
     except SetupError as e:
         return [Outcome("error", str(e))] * runs
+
+
+def missing_files(base, head):
+    return sorted(set().union(*(getattr(r, "missing", ()) for r in base + head)))
 
 
 def verdict(base, head):
@@ -110,6 +121,12 @@ def verdict(base, head):
                          for runs in (base, head))
         if before and after and before.isdisjoint(after):
             return "unsure", "Fails before and after, but with different errors."
+        missing = missing_files(base, head)
+        if missing:
+            names = ", ".join(missing[:5]) + (" and more" if len(missing) > 5 else "")
+            return "unsure", ("Fails before and after, but the temporary copies lack these gitignored "
+                              f"files: {names}. Rerun with --copy-ignored to test with them, "
+                              "or list the ones needed under setup.copy in whobroke.toml.")
     if b == {"pass"}:
         return "related", "Passes before the change and fails after it."
     return "unrelated", "Already failing before the change."
@@ -155,11 +172,11 @@ def passes_without(tree, paths, hunks, test, runs, python, timeout):
     return all(run_test(tree, test, python, timeout) == "pass" for _ in range(runs))
 
 
-def find_culprits(repo, base, head, test, runs, python, timeout):
+def find_culprits(repo, base, head, test, runs, python, timeout, extra=()):
     """Smallest set of changes (found greedily) whose removal makes the test pass."""
     culprits = split_hunks(repo, base, head)
     paths = git(repo, "diff", "--name-only", "--no-renames", base, head).splitlines()
-    with checkout(repo, head, test) as tree:
+    with checkout(repo, head, test, extra=extra) as tree:
         if not culprits or not passes_without(tree, paths, culprits, test, runs, python, timeout):
             return []
         for hunk in list(culprits):

@@ -54,3 +54,34 @@ def test_failing_setup_is_unsure(tmp_path, capsys):
 def test_doctor(tmp_path):
     make_repo(tmp_path, BAD)
     assert main(["doctor", "--repo", str(tmp_path), "--python", sys.executable]) == 0
+
+
+def test_missing_env_file(tmp_path, capsys):
+    """The reported case: the change breaks the test, but .env is absent from both copies."""
+    make_repo(tmp_path, GOOD)
+    (tmp_path / ".gitignore").write_text(".env\n")
+    (tmp_path / "test_app.py").write_text(
+        "from app import total\n\ndef test_total():\n"
+        "    open('.env').close()\n    assert total(2, 3) == 5\n")
+    for code, message in ((GOOD, "needs env"), (BAD, "break")):
+        (tmp_path / "app.py").write_text(code)
+        subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", message, "--allow-empty"], check=True)
+    (tmp_path / ".env").write_text("KEY=1\n")
+    assert run(tmp_path) == 2
+    assert ".env" in capsys.readouterr().out
+    assert run(tmp_path, "--copy-ignored") == 1
+    out = capsys.readouterr().out
+    assert "copied to both sides: .env" in out and "app.py:2" in out and "KEY=1" not in out
+    assert (tmp_path / ".env").read_text() == "KEY=1\n"
+    (tmp_path / "whobroke.toml").write_text('[setup]\ncopy = [".env"]\n')
+    assert run(tmp_path) == 1
+
+
+def test_old_failure_stays_unrelated_with_copied_files(tmp_path):
+    make_repo(tmp_path, BAD)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "later", "--allow-empty"], check=True)
+    (tmp_path / ".git" / "info" / "exclude").write_text(".env\n")
+    (tmp_path / ".env").write_text("KEY=1\n")
+    assert run(tmp_path) == 2
+    assert run(tmp_path, "--copy-ignored") == 0

@@ -53,6 +53,7 @@ use your installed packages, so dependency changes are not tested.
 | `--timeout` | seconds per run | 300 |
 | `--python` | Python with your project's packages | `python` |
 | `--report` | save a Markdown report | off |
+| `--copy-ignored` | if it fails both times, rerun with your gitignored files | off |
 | `--json` | machine-readable output | off |
 
 | Exit code | Meaning |
@@ -67,6 +68,7 @@ Add `whobroke.toml` to the root of your project. Each command runs in every temp
 
 ```toml
 [setup]
+copy = [".env"]   # gitignored files your tests need
 run = ["npm ci"]
 teardown = []
 timeout = 600
@@ -79,6 +81,11 @@ Commands must finish, so start services in detached mode (`docker compose up -d`
 them in `teardown`. When `run` is set, your installed `node_modules` is not reused, so install
 packages there. Setting `use_installed_node_modules = true` reuses it, but then a command such
 as `npm ci` would delete your real packages.
+
+## Gitignored files
+Temporary copies don't contain files such as `.env`. `--copy-ignored` adds them to both sides and
+reruns. Your code then runs with your real keys and addresses, so use it only on code you trust.
+Ignored build output is copied too, which can skew the "before" result. `setup.copy` picks exact files.
 
 ## Limits
 - pytest, Vitest and Jest only, one test or test file at a time.
