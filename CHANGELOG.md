@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+- `whobroke.toml` setup and teardown commands
+- Jest support
+- `--uncommitted` to check work before committing
+- `--report` for a Markdown report
+- `whobroke doctor`
+- Workflow to publish to PyPI
+
 ## 0.2.1
 - Shows the test output when a verdict is unsure or flaky
 - A test that fails before and after with different errors is now unsure, not unrelated

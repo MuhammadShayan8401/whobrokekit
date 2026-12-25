@@ -4,10 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "whobrokekit"
-version = "0.2.1"
+version = "0.3.0"
 description = "Find out whether a change broke a test by running experiments"
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = ["tomli; python_version < '3.11'"]
 license = { text = "MIT" }
 authors = [{ name = "Muhammad Shayan Ahmed" }]
 

@@ -1,0 +1,16 @@
+"""Markdown report for an issue or pull request."""
+
+
+def markdown(test, label, why, base, head, culprits):
+    lines = [f"## WhoBrokeKit: {label.upper()}", "", why, "", f"Test: `{test}`", "",
+             "| Commit | Passed | Failed | Errors |", "|---|---|---|---|"]
+    for name, r in (("before", base), ("after", head)):
+        lines.append(f"| {name} | {r.count('pass')} | {r.count('fail')} | {r.count('error')} |")
+    if culprits:
+        lines += ["", "Undoing these changes makes the test pass:", ""]
+        lines += [f"- `{c}`" for c in culprits]
+    for name, r in (("before", base), ("after", head)):
+        bad = next((x for x in r if x != "pass" and x.output), None)
+        if bad:
+            lines += ["", f"### Output {name}", "", "~~~~text", bad.output, "~~~~"]
+    return "\n".join(lines) + "\n"

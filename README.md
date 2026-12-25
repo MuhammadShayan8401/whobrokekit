@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/MuhammadShayan8401/whobrokekit/actions/workflows/ci.yml/badge.svg)
 
-![WhoBrokeKit demo](docs/demo.gif)
+![WhoBrokeKit demo](https://raw.githubusercontent.com/MuhammadShayan8401/whobrokekit/main/docs/demo.gif)
 
 **Did your change break that test? Get proof, not a guess.**
 
@@ -32,6 +32,30 @@ whobroke demo
 
 ## Usage
 
+    whobroke doctor                                   # check your setup
+    whobroke analyze --test <test> --uncommitted      # before you commit
+    whobroke analyze --test <test> --report report.md # save the evidence
+
+Jest is supported too. The installed package (Vitest or Jest) decides which one runs.
+
+### Setup commands
+Add `whobroke.toml` to the root of your project. Each command runs in every temporary checkout.
+
+```toml
+[setup]
+run = ["npm ci"]
+teardown = []
+timeout = 600
+
+[env]
+CI = "1"
+```
+
+Commands must finish, so start services in detached mode (`docker compose up -d`) and stop
+them in `teardown`. When `run` is set, your installed `node_modules` is not reused, so install
+packages there. Setting `use_installed_node_modules = true` reuses it, but then a command such
+as `npm ci` would delete your real packages.
+
 The file type picks the runner: `.py` uses pytest, anything else uses Vitest.
 
 For Vitest, run `npm install` in your project first. Both commits use those installed
@@ -56,8 +80,8 @@ packages, so dependency changes are not tested. You need Node.js.
 | 3 | setup error |
 
 ## Limits
-- pytest and Vitest only, one test or test file at a time.
-- Checks committed changes only, so commit your work first.
+- pytest, Vitest and Jest only, one test or test file at a time.
+- Checks committed changes unless you pass `--uncommitted`.
 - Large diffs are slow, since each part is tried in turn.
 - The reported lines are one set that fixes the test, not always the only one.
 

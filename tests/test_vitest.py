@@ -1,6 +1,6 @@
 import pytest
 
-from whobroke.vitest import classify
+from whobroke.javascript import classify
 
 
 @pytest.mark.parametrize("code, passed, failed, expected", [

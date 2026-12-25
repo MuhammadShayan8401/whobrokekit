@@ -1,4 +1,4 @@
-"""Run one pytest or Vitest test on two commits and compare the results."""
+"""Run one pytest, Vitest or Jest test on two commits and compare the results."""
 import os
 import re
 import shutil
@@ -7,8 +7,9 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+from .config import SetupError, load_config, run_commands
+from .javascript import link_modules, run_js, unlink_modules
 from .outcome import Outcome
-from .vitest import link_modules, run_vitest, unlink_modules
 
 
 def git(repo, *args):
@@ -17,19 +18,49 @@ def git(repo, *args):
 
 
 @contextmanager
-def checkout(repo, ref, test):
+def checkout(repo, ref, test, config=None):
     """Temporary copy of the repo at `ref`; your working folder is not touched."""
-    with tempfile.TemporaryDirectory() as tmp:
+    config = config or load_config(git(repo, "rev-parse", "--show-toplevel"))
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         path = Path(tmp) / "tree"
         git(repo, "worktree", "add", "--detach", str(path), ref)
         links = []
         try:
-            if not is_python(test):
+            if not is_python(test) and config["link"]:
                 links = link_modules(repo, path, test.partition("::")[0])
+            run_commands(config["run"], path, config)
             yield path
         finally:
-            unlink_modules(links)  # first, so removal never touches the real packages
-            git(repo, "worktree", "remove", "--force", str(path))
+            try:
+                run_commands(config["teardown"], path, config)
+            finally:
+                unlink_modules(links)  # first, so removal never touches the real packages
+                subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(path)],
+                               capture_output=True)
+    git(repo, "worktree", "prune")
+
+
+def snapshot(repo):
+    """A commit holding your uncommitted work. Your branch and staging area stay as they are."""
+    root = git(repo, "rev-parse", "--show-toplevel")
+    with tempfile.TemporaryDirectory() as tmp:
+        index = Path(tmp) / "index"
+        real = Path(root) / git(root, "rev-parse", "--git-path", "index")
+        if real.exists():
+            shutil.copy2(real, index)  # keep the time, or Git can miss same-size edits
+        env = dict(os.environ, GIT_INDEX_FILE=str(index), GIT_AUTHOR_NAME="whobroke",
+                   GIT_AUTHOR_EMAIL="whobroke@localhost", GIT_COMMITTER_NAME="whobroke",
+                   GIT_COMMITTER_EMAIL="whobroke@localhost")
+
+        def run(*args):
+            return subprocess.run(["git", "-C", root, *args], check=True, env=env,
+                                  capture_output=True, text=True).stdout.strip()
+
+        run("add", "-A")
+        tree = run("write-tree")
+        if tree == run("rev-parse", "HEAD^{tree}"):
+            raise ValueError("there are no uncommitted changes")
+        return run("commit-tree", tree, "-p", "HEAD", "-m", "uncommitted work")
 
 
 def is_python(test):
@@ -38,7 +69,7 @@ def is_python(test):
 
 def run_test(tree, test, python, timeout):
     if not is_python(test):
-        return run_vitest(tree, test, timeout)
+        return run_js(tree, test, timeout)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
                PYTHONPATH=os.pathsep.join([str(tree / "src"), str(tree)]))
     try:
@@ -59,8 +90,11 @@ def pytest_signature(output, tree):
 
 
 def run_many(repo, ref, test, runs, python, timeout):
-    with checkout(repo, ref, test) as tree:
-        return [run_test(tree, test, python, timeout) for _ in range(runs)]
+    try:
+        with checkout(repo, ref, test) as tree:
+            return [run_test(tree, test, python, timeout) for _ in range(runs)]
+    except SetupError as e:
+        return [Outcome("error", str(e))] * runs
 
 
 def verdict(base, head):
@@ -110,10 +144,10 @@ def location(header, hunk):
     return f"{name}:{line}"
 
 
-def passes_without(tree, hunks, test, runs, python, timeout):
+def passes_without(tree, paths, hunks, test, runs, python, timeout):
     """Undo `hunks` in a clean copy of the new code. True only if every run passes."""
     git(tree, "reset", "--hard", "-q")
-    git(tree, "clean", "-fdq", "-e", "node_modules")
+    git(tree, "clean", "-fdq", "--", *paths)  # only changed files, so setup results survive
     done = subprocess.run(["git", "-C", str(tree), "apply", "-R", "--unidiff-zero", "-"],
                           input=build_patch(hunks), capture_output=True)
     if done.returncode:
@@ -124,12 +158,13 @@ def passes_without(tree, hunks, test, runs, python, timeout):
 def find_culprits(repo, base, head, test, runs, python, timeout):
     """Smallest set of changes (found greedily) whose removal makes the test pass."""
     culprits = split_hunks(repo, base, head)
+    paths = git(repo, "diff", "--name-only", "--no-renames", base, head).splitlines()
     with checkout(repo, head, test) as tree:
-        if not culprits or not passes_without(tree, culprits, test, runs, python, timeout):
+        if not culprits or not passes_without(tree, paths, culprits, test, runs, python, timeout):
             return []
         for hunk in list(culprits):
             rest = [h for h in culprits if h is not hunk]
-            if rest and passes_without(tree, rest, test, runs, python, timeout):
+            if rest and passes_without(tree, paths, rest, test, runs, python, timeout):
                 culprits = rest
     return [location(*h) for h in culprits]
 
