@@ -25,20 +25,44 @@ it undoes parts of the diff until it finds the lines that matter.
 
 ## Quick start
 Needs Git and Python 3.10+.
+
 ```
-pip install "git+https://github.com/MuhammadShayan8401/whobrokekit" pytest
+pip install whobrokekit pytest
 whobroke demo
 ```
 
 ## Usage
 
-    whobroke doctor                                   # check your setup
-    whobroke analyze --test <test> --uncommitted      # before you commit
-    whobroke analyze --test <test> --report report.md # save the evidence
+```
+whobroke doctor                                                  # check your setup
+whobroke analyze --test tests/test_app.py::test_total            # last commit
+whobroke analyze --test tests/test_app.py::test_total --uncommitted
+whobroke analyze --test src/math.test.ts::"adds numbers" --base main
+whobroke analyze --test <test> --report report.md                # save the evidence
+```
 
-Jest is supported too. The installed package (Vitest or Jest) decides which one runs.
+The file type picks the runner: `.py` uses pytest. Other files use Vitest or Jest, whichever is installed.
+For JavaScript, you need Node.js and must run `npm install` first. Without setup commands, both commits
+use your installed packages, so dependency changes are not tested.
 
-### Setup commands
+| Option | Meaning | Default |
+|---|---|---|
+| `--base` / `--head` | commits to compare | `HEAD~1` / `HEAD` |
+| `--uncommitted` | test your uncommitted work against `HEAD` | off |
+| `--runs` | times each test runs | 3 |
+| `--timeout` | seconds per run | 300 |
+| `--python` | Python with your project's packages | `python` |
+| `--report` | save a Markdown report | off |
+| `--json` | machine-readable output | off |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | unrelated to your change |
+| 1 | related |
+| 2 | flaky or unsure |
+| 3 | setup error |
+
+## Setup commands
 Add `whobroke.toml` to the root of your project. Each command runs in every temporary checkout.
 
 ```toml
@@ -55,29 +79,6 @@ Commands must finish, so start services in detached mode (`docker compose up -d`
 them in `teardown`. When `run` is set, your installed `node_modules` is not reused, so install
 packages there. Setting `use_installed_node_modules = true` reuses it, but then a command such
 as `npm ci` would delete your real packages.
-
-The file type picks the runner: `.py` uses pytest, anything else uses Vitest.
-
-For Vitest, run `npm install` in your project first. Both commits use those installed
-packages, so dependency changes are not tested. You need Node.js.
-
-    whobroke analyze --test src/math.test.ts::"adds numbers"
-
-    whobroke analyze --test tests/test_app.py::test_total --base main --head HEAD
-
-| Option | Meaning | Default |
-|---|---|---|
-| `--runs` | times each test runs | 3 |
-| `--timeout` | seconds per run | 300 |
-| `--python` | Python with your project's packages | `python` |
-| `--json` | machine-readable output | off |
-
-| Exit code | Meaning |
-|---|---|
-| 0 | unrelated to your change |
-| 1 | related |
-| 2 | flaky or unsure |
-| 3 | setup error |
 
 ## Limits
 - pytest, Vitest and Jest only, one test or test file at a time.
