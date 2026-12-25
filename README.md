@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/MuhammadShayan8401/whobrokekit/actions/workflows/ci.yml/badge.svg)
 
+![WhoBrokeKit demo](docs/demo.gif)
+
 **Did your change break that test? Get proof, not a guess.**
 
 No AI key, no server, no account. It runs on your machine.
