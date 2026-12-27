@@ -1,4 +1,7 @@
-# WhoBrokeKit
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MuhammadShayan8401/whobrokekit/main/docs/logo.png" width="140" alt="WhoBrokeKit logo">
+</p>
+<h1 align="center">WhoBrokeKit</h1>
 
 ![CI](https://github.com/MuhammadShayan8401/whobrokekit/actions/workflows/ci.yml/badge.svg)
 

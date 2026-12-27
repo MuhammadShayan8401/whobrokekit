@@ -2,7 +2,7 @@ name: WhoBrokeKit
 description: Comment on a pull request which test failures are new and which were already there
 branding:
   icon: search
-  color: blue
+  color: purple
 inputs:
   args:
     description: Extra options for `whobroke analyze`, e.g. "--runs 2 --max-tests 10"
