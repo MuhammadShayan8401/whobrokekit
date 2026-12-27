@@ -6,11 +6,14 @@ from pathlib import Path
 
 from . import __version__
 from .config import SetupError
-from .core import find_culprits, git, is_python, missing_files, resolve_python, run_many, snapshot, verdict
+from .core import OPTIONS, find_culprits, git, is_python, missing_files, resolve_python, run_many, snapshot, verdict
 from .demo import demo_repo
 from .discover import find_failures
 from .doctor import doctor
+from .history import Unknown, find_breaking_commit
+from .verify import verify
 from .ignored import inside
+from .mcp_server import serve
 from .report import markdown
 
 EXIT_CODES = {"unrelated": 0, "related": 1, "flaky": 2, "unsure": 2}
@@ -41,8 +44,24 @@ def parse_args(argv):
     d = sub.add_parser("doctor", help="check that your setup is ready")
     d.add_argument("--repo", default=".")
     d.add_argument("--python", default="python")
+    b = sub.add_parser("blame", help="find the commit where a failing test started to fail")
+    b.add_argument("--max-commits", type=int, default=200)
+    v = sub.add_parser("verify", help="check a fix: the named tests pass and nothing new fails (pytest)")
+    v.add_argument("--base", help="commit to compare other failures with")
+    v.add_argument("--suite-timeout", type=int, default=1800)
+    for command, many in ((b, False), (v, True)):
+        command.add_argument("--test", required=True, action="append" if many else "store")
+        command.add_argument("--repo", default=".")
+        command.add_argument("--runs", type=int, default=3)
+        command.add_argument("--timeout", type=int, default=300)
+        command.add_argument("--python", default="python")
+        command.add_argument("--json", action="store_true")
+    a.add_argument("--cache", action="store_true", help="reuse clear results for identical code for a day")
+    server = sub.add_parser("mcp", help="run as a tool for AI coding assistants")
+    server.add_argument("--repo", default=".", help="project the assistant may analyze")
+    server.add_argument("--python", default="python")
     args = parser.parse_args(argv)
-    if args.command == "analyze" and args.runs < 1:
+    if args.command in ("analyze", "blame", "verify") and args.runs < 1:
         parser.error("--runs must be at least 1")
     if args.command == "analyze" and args.max_tests < 1:
         parser.error("--max-tests must be at least 1")
@@ -63,10 +82,16 @@ def main(argv=None):
                              "--python", sys.executable])
         except FileNotFoundError:
             return fail("Git is not installed or not on PATH")
+    if args.command == "mcp":
+        return serve(args.repo, args.python)
+    OPTIONS["cache"] = getattr(args, "cache", False)
+    OPTIONS["progress"] = not getattr(args, "json", True)
+    if args.command in ("blame", "verify"):
+        return history_or_verify(args)
     if args.command == "doctor":
         return 0 if doctor(args.repo, args.python) else 3
     python = resolve_python(args.python)
-    if not python and (not args.test or is_python(args.test)):
+    if not python and args.test and is_python(args.test):
         return fail(f"Python not found: {args.python}")
     try:
         before = args.base or ("HEAD" if args.uncommitted else "HEAD~1")
@@ -110,6 +135,38 @@ def main(argv=None):
     if "related" in labels:
         return 1
     return 2 if labels & {"flaky", "unsure"} or skipped else 0
+
+
+def history_or_verify(args):
+    python = resolve_python(args.python) or args.python
+    try:
+        if args.command == "blame":
+            sha, about, exact = find_breaking_commit(args.repo, args.test, args.runs, python, args.timeout,
+                                                     limit=args.max_commits)
+            if args.json:
+                print(json.dumps({"commit": sha, "about": about, "passed_before": exact}))
+            else:
+                how = "Started failing in" if exact else "The test was added already failing in"
+                print(f"\n{how} {sha[:8]}\n{about}")
+            return 0
+        result = verify(args.repo, args.test, python, args.runs, args.timeout, args.suite_timeout, args.base)
+    except Unknown as e:
+        print(f"Could not tell: {e}")
+        return 2
+    except FileNotFoundError:
+        return fail("Git is not installed or not on PATH")
+    except subprocess.CalledProcessError as e:
+        return fail(str(e.stderr).strip())
+    except (ValueError, SetupError) as e:
+        return fail(str(e))
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print("\nFIXED" if result["fixed"] else "\nNOT FIXED")
+        for key in ("still_failing", "newly_broken", "already_failing"):
+            for test in result[key]:
+                print(f"  {key.replace('_', ' ')}: {test}")
+    return 0 if result["fixed"] else 1
 
 
 def analyze(args, python, before, after, test):

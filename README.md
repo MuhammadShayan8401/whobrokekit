@@ -48,9 +48,9 @@ whobroke analyze --test src/math.test.ts::"adds numbers"  # Vitest or Jest
 whobroke analyze --report report.md                       # save the evidence
 ```
 
-Without `--test`, your pytest suite runs once on the new code, then each failure is checked.
-Vitest and Jest need `--test`, Node.js and `npm install`. Without setup commands, both commits use
-your installed packages, so dependency changes are not tested.
+Without `--test`, your suites (pytest, Vitest, Jest) run once on the new code, then each failure is checked.
+JavaScript needs Node.js and `npm install`. Without setup commands, both commits use your installed
+packages, so dependency changes are not tested.
 
 | Verdict | Meaning |
 |---|---|
@@ -104,8 +104,71 @@ Temporary copies don't contain files such as `.env`. `--copy-ignored` adds them 
 reruns. Your code then runs with your real keys and addresses, so use it only on code you trust.
 Ignored build output is copied too, which can skew the "before" result. `setup.copy` picks exact files.
 
+## Use it from an AI coding assistant
+WhoBrokeKit can run as an MCP server, so an assistant can check a failure with real test runs
+before it starts fixing. WhoBrokeKit needs no API key; your assistant supplies the AI.
+
+Claude Code, from your project folder:
+
+```
+claude mcp add --transport stdio whobroke -- whobroke mcp
+```
+
+Cursor, in `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "whobroke": {"command": "whobroke", "args": ["mcp", "--repo", "${workspaceFolder}"]}
+  }
+}
+```
+
+Then ask: "Did my change break the failing tests?" If `whobroke` or your project's Python is inside
+a virtual environment, give their full paths (`--python` sets the latter). The verdict, lines and
+up to 1,500 characters of failure output go to your assistant, and so to its AI provider.
+
+## GitHub Action
+Comments on pull requests with which failures are new. Add `.github/workflows/whobroke.yml`:
+
+```yaml
+name: WhoBrokeKit
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  whobroke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pytest   # your project's install step
+      - uses: MuhammadShayan8401/whobrokekit@v0.6.0
+```
+
+For JavaScript, also add `actions/setup-node` and `npm ci`. It runs the pull request's code, so keep
+the `pull_request` trigger and never use `pull_request_target`. Pull requests from forks get the job
+summary but no comment.
+
+## More commands
+
+```
+whobroke blame --test tests/test_app.py::test_total     # which commit broke it
+whobroke verify --test tests/test_app.py::test_total    # fixed, and nothing else broken?
+whobroke analyze --cache                                # reuse results for identical code
+```
+
+`blame` follows the main line of history and assumes the test broke once. `--cache` can be stale if
+your packages or services change, so it is off by default.
+
 ## Limits
-- Automatic detection works with pytest only.
+- `verify` checks the rest of the suite for pytest and the JavaScript runners it finds.
 - Checks committed changes unless you pass `--uncommitted`.
 - Large suites and diffs are slow, since each check is a real test run.
 - The reported lines are one set that fixes the test, not always the only one.

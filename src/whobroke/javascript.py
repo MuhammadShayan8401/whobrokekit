@@ -57,6 +57,18 @@ def failure_messages(report):
     return messages
 
 
+def only_exact(report, name):
+    """If a test has exactly this full name, ignore others that merely contain it."""
+    exact = [dict(suite, assertionResults=[a for a in suite.get("assertionResults", [])
+                                           if a.get("fullName", "").strip() == name])
+             for suite in report.get("testResults", [])]
+    found = [a for suite in exact for a in suite["assertionResults"]]
+    if not name or not found:
+        return report
+    return {"testResults": exact, "numPassedTests": sum(a["status"] == "passed" for a in found),
+            "numFailedTests": sum(a["status"] == "failed" for a in found)}
+
+
 RUNNERS = {"vitest": "node_modules/vitest/vitest.mjs", "jest": "node_modules/jest/bin/jest.js"}
 
 
@@ -96,6 +108,7 @@ def run_js(tree, test, timeout):
         except (OSError, ValueError):
             text = done.stdout + done.stderr if "done" in locals() else f"{runner} could not start."
             return Outcome("error", text)
+    report = only_exact(report, name)
     status = classify(done.returncode, report)
     messages = failure_messages(report)
     text = "\n".join(messages) or done.stderr or done.stdout

@@ -3,10 +3,12 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+from . import cache
 from .config import SetupError, load_config, run_commands
 from .ignored import copy_files, ignored_files
 from .javascript import link_modules, run_js, unlink_modules
@@ -95,17 +97,37 @@ def pytest_signature(output, tree):
     return [re.sub(r"0x[0-9a-fA-F]+", "0x", line.replace(str(tree), "")) for line in lines]
 
 
+OPTIONS = {"cache": False, "progress": False}  # set by the command line
+
+
 def run_many(repo, ref, test, runs, python, timeout, extra=()):
     try:
         root = git(repo, "rev-parse", "--show-toplevel")
+        stored = None
+        if OPTIONS["cache"] and not extra and not load_config(root)["copy"]:
+            stored = cache.cache_file(root, git, ref, test, runs, python, timeout, load_config(root))
+            remembered = cache.load(stored)
+            if remembered:
+                progress(f"{test} on {ref[:8]}: cached")
+                return remembered
         with checkout(repo, ref, test, extra=extra) as tree:
             missing = frozenset(n for n in ignored_files(root) if not (tree / n).exists())
-            results = [run_test(tree, test, python, timeout) for _ in range(runs)]
+            results = []
+            for number in range(1, runs + 1):
+                progress(f"{test} on {ref[:8]}: run {number}/{runs}")
+                results.append(run_test(tree, test, python, timeout))
             for result in results:
                 result.missing = missing
+            if stored:
+                cache.save(stored, results)
             return results
     except SetupError as e:
         return [Outcome("error", str(e))] * runs
+
+
+def progress(message):
+    if OPTIONS["progress"]:
+        print(f"  ... {message}", file=sys.stderr, flush=True)
 
 
 def missing_files(base, head):

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+- GitHub Action that comments the result on pull requests
+- `whobroke verify` and the `verify_fix` assistant tool
+- `whobroke blame` finds the commit where a test started failing
+- `analyze` without `--test` also finds Vitest and Jest failures
+- Progress messages, and `--cache` to reuse results
+
+## 0.5.0
+- `whobroke mcp`: AI coding assistants can run analyses. No API key is needed by WhoBrokeKit.
+
 ## 0.4.0
 - `whobroke analyze` without `--test` finds every failing pytest test and checks each one
 - A change that stops a test file from loading is now related

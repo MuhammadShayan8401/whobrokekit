@@ -1,0 +1,34 @@
+name: WhoBrokeKit
+description: Comment on a pull request which test failures are new and which were already there
+branding:
+  icon: search
+  color: blue
+inputs:
+  args:
+    description: Extra options for `whobroke analyze`, e.g. "--runs 2 --max-tests 10"
+    default: ""
+  python:
+    description: Python that has your project's packages
+    default: python
+  comment:
+    description: Post the result as a pull request comment
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: '"$WB_PYTHON" -m pip install --quiet "$GITHUB_ACTION_PATH"'
+      env:
+        WB_PYTHON: ${{ inputs.python }}
+    - shell: bash
+      run: bash "$GITHUB_ACTION_PATH/action/analyze.sh"
+      env:
+        WB_PYTHON: ${{ inputs.python }}
+        WB_ARGS: ${{ inputs.args }}
+        WB_BASE: ${{ github.event.pull_request.base.sha }}
+    - shell: bash
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      run: bash "$GITHUB_ACTION_PATH/action/comment.sh"
+      env:
+        GH_TOKEN: ${{ github.token }}
+        WB_PR: ${{ github.event.pull_request.number }}
