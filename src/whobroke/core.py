@@ -13,6 +13,7 @@ from .config import SetupError, load_config, run_commands
 from .ignored import copy_files, ignored_files
 from .javascript import link_modules, run_js, unlink_modules
 from .outcome import Outcome
+from .pytest_dirs import pytest_dir
 
 
 def git(repo, *args):
@@ -74,11 +75,16 @@ def is_python(test):
 def run_test(tree, test, python, timeout):
     if not is_python(test):
         return run_js(tree, test, timeout)
+    # Run from the folder with the pytest settings, as the project's own CI does.
+    file, separator, name = test.partition("::")
+    folder = pytest_dir(tree, file)
+    cwd = tree / folder
+    test = Path(file).relative_to(folder).as_posix() + separator + name
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
-               PYTHONPATH=os.pathsep.join([str(tree / "src"), str(tree)]))
+               PYTHONPATH=os.pathsep.join([str(cwd / "src"), str(cwd), str(tree / "src"), str(tree)]))
     try:
         done = subprocess.run([python, "-m", "pytest", test, "-q", "-p", "no:cacheprovider"],
-                              cwd=tree, env=env, capture_output=True, text=True,
+                              cwd=cwd, env=env, capture_output=True, text=True,
                               errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
         return Outcome("error", f"Timed out after {timeout} seconds.")

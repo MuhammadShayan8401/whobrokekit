@@ -149,7 +149,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt pytest   # your project's install step
-      - uses: MuhammadShayan8401/whobrokekit@v0.6.0
+      - uses: MuhammadShayan8401/whobrokekit@v0.6.1
 ```
 
 For JavaScript, also add `actions/setup-node` and `npm ci`. It runs the pull request's code, so keep

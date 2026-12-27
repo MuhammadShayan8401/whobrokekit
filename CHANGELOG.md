@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+- Fixed: tests in a subfolder with its own pytest settings, such as `backend/`, now run from that folder
+- Fixed: a suite with no tests is no longer reported as an error
+
 ## 0.6.0
 - GitHub Action that comments the result on pull requests
 - `whobroke verify` and the `verify_fix` assistant tool
