@@ -13,7 +13,7 @@ def repo_with(path, *commits):
     git("config", "user.name", "t")
     for number, files in enumerate(commits):
         for name, text in files.items():
-            (path / name).write_text(text)
+            (path / name).write_text(text, encoding="utf-8")
         git("add", ".")
         git("commit", "-qm", str(number))
 

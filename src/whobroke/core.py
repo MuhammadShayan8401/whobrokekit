@@ -20,7 +20,7 @@ from .pytest_dirs import pytest_dir
 
 def git(repo, *args):
     return subprocess.run(["git", "-c", "core.quotepath=false", "-C", str(repo), *args], check=True,
-                          capture_output=True, text=True).stdout.strip()
+                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
 
 
 @contextmanager
@@ -62,7 +62,7 @@ def snapshot(repo):
 
         def run(*args):
             return subprocess.run(["git", "-C", root, *args], check=True, env=env,
-                                  capture_output=True, text=True).stdout.strip()
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
 
         run("add", "-A")
         tree = run("write-tree")
