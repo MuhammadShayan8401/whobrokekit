@@ -7,5 +7,6 @@ class Outcome(str):
         self.signature = frozenset(signature)
         self.missing = frozenset()
         self.collection = False
+        self.timed_out = False
         self.absent = False
         return self

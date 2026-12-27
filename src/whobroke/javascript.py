@@ -104,7 +104,9 @@ def run_js(tree, test, timeout):
                                   env=dict(os.environ, CI="1", NO_COLOR="1", FORCE_COLOR="0"))
             report = json.loads(output.read_text(encoding="utf-8"))
         except subprocess.TimeoutExpired:
-            return Outcome("error", f"Timed out after {timeout} seconds.")
+            outcome = Outcome("error", f"Timed out after {timeout} seconds.")
+            outcome.timed_out = True
+            return outcome
         except (OSError, ValueError):
             text = done.stdout + done.stderr if "done" in locals() else f"{runner} could not start."
             return Outcome("error", text)

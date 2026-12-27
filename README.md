@@ -149,7 +149,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt pytest   # your project's install step
-      - uses: MuhammadShayan8401/whobrokekit@v0.6.1
+      - uses: MuhammadShayan8401/whobrokekit@v0.6.2
 ```
 
 For JavaScript, also add `actions/setup-node` and `npm ci`. It runs the pull request's code, so keep
@@ -166,6 +166,10 @@ whobroke analyze --cache                                # reuse results for iden
 
 `blame` follows the main line of history and assumes the test broke once. `--cache` can be stale if
 your packages or services change, so it is off by default.
+
+## What gets compared
+By default, the last commit: `HEAD~1` and `HEAD`. A bug from an earlier commit shows as unrelated.
+To check your whole branch, use `--base main`, which compares with where the branch split from main.
 
 ## Limits
 - `verify` checks the rest of the suite for pytest and the JavaScript runners it finds.

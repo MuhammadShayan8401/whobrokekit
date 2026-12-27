@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2
+Fixes wrong or unclear verdicts:
+- `--base` compares with where your branch split off, so later changes on main are not blamed on you
+- Editable installs: the temporary copy's code is imported, or the verdict is unsure
+- A syntax error or broken import is related when you pass `--test`
+- A test that starts timing out is related
+- Missing variables, modules or services give unsure instead of unrelated
+- Test paths from a subfolder, non-English file names, deleted files and one-commit repositories
+- Output says which commits were compared
+
 ## 0.6.1
 - Fixed: tests in a subfolder with its own pytest settings, such as `backend/`, now run from that folder
 - Fixed: a suite with no tests is no longer reported as an error

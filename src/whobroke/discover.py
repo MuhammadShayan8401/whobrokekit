@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .config import SetupError
 from .core import checkout, git
+from .isolation import remapped
 from .pytest_dirs import pytest_dir
 from .jssuite import find_js_failures, js_packages
 
@@ -39,8 +40,9 @@ def find_pytest_failures(repo, ref, python, timeout, files):
             report = Path(tmp, f"failed{number}.json")
             cwd = tree / folder
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", WHOBROKE_FAILED=str(report),
-                       PYTHONPATH=os.pathsep.join([tmp, str(cwd / "src"), str(cwd),
-                                                   str(tree / "src"), str(tree)]))
+                       PYTHONPATH=os.pathsep.join([tmp, *remapped(python, git(repo, "rev-parse", "--show-toplevel"),
+                                                                  tree),
+                                                   str(cwd / "src"), str(cwd), str(tree / "src"), str(tree)]))
             command = [python, "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider",
                        "-p", "_whobroke_collect", "--continue-on-collection-errors"]
             # Folders with their own settings get their own run.

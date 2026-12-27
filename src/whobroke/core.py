@@ -1,4 +1,5 @@
 """Run one pytest, Vitest or Jest test on two commits and compare the results."""
+import json
 import os
 import re
 import shutil
@@ -12,19 +13,21 @@ from . import cache
 from .config import SetupError, load_config, run_commands
 from .ignored import copy_files, ignored_files
 from .javascript import link_modules, run_js, unlink_modules
+from .isolation import PLUGIN, remapped
 from .outcome import Outcome
 from .pytest_dirs import pytest_dir
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", str(repo), *args], check=True,
+    return subprocess.run(["git", "-c", "core.quotepath=false", "-C", str(repo), *args], check=True,
                           capture_output=True, text=True).stdout.strip()
 
 
 @contextmanager
 def checkout(repo, ref, test, config=None, extra=()):
     """Temporary copy of the repo at `ref`; your working folder is not touched."""
-    config = config or load_config(git(repo, "rev-parse", "--show-toplevel"))
+    OPTIONS["root"] = git(repo, "rev-parse", "--show-toplevel")
+    config = config or load_config(OPTIONS["root"])
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         path = Path(tmp) / "tree"
         git(repo, "worktree", "add", "--detach", str(path), ref)
@@ -72,6 +75,11 @@ def is_python(test):
     return test.partition("::")[0].endswith(".py")
 
 
+def run_pytest(cwd, test, python, env, timeout, *options):
+    return subprocess.run([python, "-m", "pytest", test, "-q", "-p", "no:cacheprovider", *options],
+                          cwd=cwd, env=env, capture_output=True, text=True, errors="replace", timeout=timeout)
+
+
 def run_test(tree, test, python, timeout):
     if not is_python(test):
         return run_js(tree, test, timeout)
@@ -79,21 +87,36 @@ def run_test(tree, test, python, timeout):
     file, separator, name = test.partition("::")
     folder = pytest_dir(tree, file)
     cwd = tree / folder
-    test = Path(file).relative_to(folder).as_posix() + separator + name
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
-               PYTHONPATH=os.pathsep.join([str(cwd / "src"), str(cwd), str(tree / "src"), str(tree)]))
-    try:
-        done = subprocess.run([python, "-m", "pytest", test, "-q", "-p", "no:cacheprovider"],
-                              cwd=cwd, env=env, capture_output=True, text=True,
-                              errors="replace", timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return Outcome("error", f"Timed out after {timeout} seconds.")
-    # pytest: 0 passed, 1 tests failed, anything else means it did not run properly
-    status = {0: "pass", 1: "fail"}.get(done.returncode, "error")
+    relative = Path(file).relative_to(folder).as_posix()
+    root = OPTIONS["root"]
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, "_whobroke_guard.py").write_text(PLUGIN, encoding="utf-8")
+        leaks = Path(tmp, "leaks.json")
+        paths = [tmp, *remapped(python, root, tree), str(cwd / "src"), str(cwd), str(tree / "src"), str(tree)]
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=os.pathsep.join(paths),
+                   WHOBROKE_ROOT=str(root), WHOBROKE_LEAKS=str(leaks))
+        try:
+            done = run_pytest(cwd, relative + separator + name, python, env, timeout, "-p", "_whobroke_guard")
+            code = done.returncode
+            # Asking for one test in a file that cannot be imported exits 4, like a missing test.
+            if code == 4 and name and (cwd / relative).is_file():
+                whole = run_pytest(cwd, relative, python, env, timeout, "--collect-only")
+                if whole.returncode == 2:
+                    done, code = whole, 2
+        except subprocess.TimeoutExpired:
+            outcome = Outcome("error", f"Timed out after {timeout} seconds.")
+            outcome.timed_out = True
+            return outcome
+        leaked = json.loads(leaks.read_text(encoding="utf-8")) if leaks.exists() else []
+    if leaked:
+        return Outcome("error", "The test imported code from your working folder instead of the temporary "
+                       f"copy: {', '.join(leaked)}. Results would not be trustworthy. Add setup commands "
+                       "in whobroke.toml that install the project into each copy.")
+    status = {0: "pass", 1: "fail"}.get(code, "error")
     outcome = Outcome(status, done.stdout + done.stderr, pytest_signature(done.stdout, tree))
     # The test file itself cannot be imported, e.g. the change broke an import.
-    outcome.collection = done.returncode == 2 and "error" in done.stdout.lower() and "collecting" in done.stdout
-    outcome.absent = done.returncode == 4 and "not found" in done.stdout + done.stderr
+    outcome.collection = code == 2 and "collecting" in done.stdout
+    outcome.absent = code == 4 and "not found" in done.stdout + done.stderr
     return outcome
 
 
@@ -103,7 +126,7 @@ def pytest_signature(output, tree):
     return [re.sub(r"0x[0-9a-fA-F]+", "0x", line.replace(str(tree), "")) for line in lines]
 
 
-OPTIONS = {"cache": False, "progress": False}  # set by the command line
+OPTIONS = {"cache": False, "progress": False, "root": "."}  # set by the command line
 
 
 def run_many(repo, ref, test, runs, python, timeout, extra=()):
@@ -140,10 +163,28 @@ def missing_files(base, head):
     return sorted(set().union(*(getattr(r, "missing", ()) for r in base + head)))
 
 
+SETUP_CLUES = [
+    (r"KeyError: '([A-Z][A-Z0-9]*_[A-Z0-9_]+|[A-Z]{3,})'", "is the environment variable {} set?"),
+    (r"ModuleNotFoundError: No module named '([^']+)'", "the module {} is not installed or not found."),
+    (r"(ConnectionRefusedError|ECONNREFUSED|Connection refused)", "a service is not running ({})."),
+]
+
+
+def environment_clue(results):
+    text = "\n".join(getattr(r, "output", "") for r in results)
+    for pattern, message in SETUP_CLUES:
+        found = re.search(pattern, text)
+        if found:
+            return message.format(found.group(1))
+    return ""
+
+
 def verdict(base, head):
     b, h = set(base), set(head)
     if b == {"pass"} and h == {"error"} and all(getattr(r, "collection", False) for r in head):
         return "related", "The test file loads before the change and fails to load after it."
+    if b == {"pass"} and h == {"error"} and all(getattr(r, "timed_out", False) for r in head):
+        return "related", "Finishes before the change and times out after it."
     if h == {"fail"} and all(getattr(r, "absent", False) for r in base):
         return "unsure", "This test does not exist before the change, so there is nothing to compare."
     if "error" in b | h:
@@ -165,13 +206,16 @@ def verdict(base, head):
                               "or list the ones needed under setup.copy in whobroke.toml.")
     if b == {"pass"}:
         return "related", "Passes before the change and fails after it."
+    clue = environment_clue(base + head)
+    if clue:
+        return "unsure", f"Fails before and after, possibly because of your setup: {clue}"
     return "unrelated", "Already failing before the change."
 
 
 def split_hunks(repo, base, head):
     """Return the change as a list of (file_header, hunk) byte pairs."""
     diff = subprocess.run(
-        ["git", "-C", str(repo), "diff", "--no-color", "--no-ext-diff", "--no-renames",
+        ["git", "-c", "core.quotepath=false", "-C", str(repo), "diff", "--no-color", "--no-ext-diff", "--no-renames",
          "--src-prefix=a/", "--dst-prefix=b/", "-U0", base, head],
         check=True, capture_output=True).stdout
     hunks = []
@@ -194,6 +238,8 @@ def build_patch(hunks):
 def location(header, hunk):
     name = header.split(b"\n")[0].split(b" b/")[-1].decode(errors="replace")
     line = re.match(rb"@@ -\S+ \+(\d+)", hunk).group(1).decode()
+    if b"\ndeleted file mode" in header:
+        return f"{name} (deleted)"
     return f"{name}:{line}"
 
 

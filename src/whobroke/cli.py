@@ -14,6 +14,7 @@ from .history import Unknown, find_breaking_commit
 from .verify import verify
 from .ignored import inside
 from .mcp_server import serve
+from .refs_check import from_root, starting_point
 from .report import markdown
 
 EXIT_CODES = {"unrelated": 0, "related": 1, "flaky": 2, "unsure": 2}
@@ -94,10 +95,19 @@ def main(argv=None):
     if not python and args.test and is_python(args.test):
         return fail(f"Python not found: {args.python}")
     try:
-        before = args.base or ("HEAD" if args.uncommitted else "HEAD~1")
         after = snapshot(args.repo) if args.uncommitted else args.head
+        if args.uncommitted and not args.base:
+            before = "HEAD"
+        else:
+            before = starting_point(args.repo, args.base, "HEAD" if args.uncommitted else after)
+        if not args.json:
+            names = [git(args.repo, "rev-parse", "--short", ref) for ref in (before, after)]
+            label = "your uncommitted work" if args.uncommitted else names[1]
+            print(f"Comparing {names[0]} (before) with {label} (after)")
+            if not args.uncommitted and git(args.repo, "status", "--porcelain", "--untracked-files=no"):
+                print("Note: uncommitted changes are not included. Add --uncommitted to test them.")
         if args.test:
-            tests = [args.test]
+            tests = [from_root(args.repo, args.test)]
         else:
             if not args.json:
                 print("Running the test suite to find failures...", flush=True)
@@ -140,6 +150,12 @@ def main(argv=None):
 def history_or_verify(args):
     python = resolve_python(args.python) or args.python
     try:
+        if args.command == "blame":
+            args.test = from_root(args.repo, args.test)
+        else:
+            args.test = [from_root(args.repo, t) for t in args.test]
+            if args.base:
+                args.base = starting_point(args.repo, args.base, "HEAD")
         if args.command == "blame":
             sha, about, exact = find_breaking_commit(args.repo, args.test, args.runs, python, args.timeout,
                                                      limit=args.max_commits)
