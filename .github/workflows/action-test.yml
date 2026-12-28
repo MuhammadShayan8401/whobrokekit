@@ -1,0 +1,37 @@
+name: Action test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  action:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest
+      - name: Make a project with one new and one old failure
+        run: |
+          git init -q
+          git config user.email ci@example.com
+          git config user.name ci
+          printf 'def add(a, b):\n    return a + b\n' > app.py
+          printf 'from app import add\n\ndef test_add():\n    assert add(2, 3) == 5\n\ndef test_old():\n    assert False\n' > test_app.py
+          git add app.py test_app.py && git commit -qm good
+          sed -i 's/a + b/a - b/' app.py && git commit -qam bad
+      - uses: ./tool
+        with:
+          base: HEAD~1
+          args: --max-tests 5
+          comment: "false"
+      - name: Check the verdicts
+        run: |
+          report="$RUNNER_TEMP/whobroke.md"
+          cat "$report"
+          grep -q "WhoBrokeKit: RELATED" "$report"
+          grep -q "WhoBrokeKit: UNRELATED" "$report"
+          grep -q "app.py:2" "$report"

@@ -10,6 +10,8 @@ from .core import OPTIONS, find_culprits, git, is_python, missing_files, resolve
 from .demo import demo_repo
 from .discover import find_failures
 from .doctor import doctor
+from .hints import next_step
+from .init import init
 from .history import Unknown, find_breaking_commit
 from .verify import verify
 from .ignored import inside
@@ -58,6 +60,8 @@ def parse_args(argv):
         command.add_argument("--python", default="python")
         command.add_argument("--json", action="store_true")
     a.add_argument("--cache", action="store_true", help="reuse clear results for identical code for a day")
+    i = sub.add_parser("init", help="create the GitHub workflow and an example whobroke.toml")
+    i.add_argument("--repo", default=".")
     server = sub.add_parser("mcp", help="run as a tool for AI coding assistants")
     server.add_argument("--repo", default=".", help="project the assistant may analyze")
     server.add_argument("--python", default="python")
@@ -83,6 +87,11 @@ def main(argv=None):
                              "--python", sys.executable])
         except FileNotFoundError:
             return fail("Git is not installed or not on PATH")
+    if args.command == "init":
+        try:
+            return init(args.repo)
+        except (OSError, subprocess.CalledProcessError):
+            return fail("run this inside a Git repository you can write to")
     if args.command == "mcp":
         return serve(args.repo, args.python)
     OPTIONS["cache"] = getattr(args, "cache", False)
@@ -128,7 +137,8 @@ def main(argv=None):
 
     if args.report:
         text = "\n".join(markdown(r["test"], r["verdict"], r["reason"], r["base"], r["head"],
-                                  r["culprits"], r["copied"]) for r in results)
+                                  r["culprits"], r["copied"],
+                                  next_step(r)) for r in results)
         try:
             Path(args.report).write_text(text or "No failing tests.\n", encoding="utf-8")
         except OSError as e:
@@ -206,6 +216,7 @@ def analyze(args, python, before, after, test):
 
 
 def as_json(result):
+    result = dict(result, next_step=next_step(result))
     output = {name: next((x.output for x in result[name] if x != "pass"), "")
               for name in ("base", "head")}
     return dict(result, output=output)
@@ -218,6 +229,8 @@ def show(result):
     print(f"\nVerdict: {label.upper()}\n{result['reason']}")
     if result["copied"]:
         print(f"Reran with these gitignored files copied to both sides: {', '.join(result['copied'])}")
+    if next_step(result):
+        print(f"Next: {next_step(result)}")
     if label in ("unsure", "flaky"):
         for name, r in (("base", base), ("head", head)):
             bad = next((x for x in r if x != "pass" and x.output), None)
@@ -237,6 +250,8 @@ def summarize(results, skipped):
     print(f"\n{len(results) + len(skipped)} failing")
     for r in results:
         print(f"\n{r['verdict'].upper():<10}{r['test']}\n          {r['reason']}")
+        if next_step(r):
+            print(f"          Next: {next_step(r)}")
         if r["culprits"]:
             print("          Lines: " + ", ".join(r["culprits"]))
         if r["copied"]:

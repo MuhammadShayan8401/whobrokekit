@@ -4,6 +4,9 @@ branding:
   icon: search
   color: purple
 inputs:
+  base:
+    description: Commit to compare with. Defaults to the pull request's base.
+    default: ""
   args:
     description: Extra options for `whobroke analyze`, e.g. "--runs 2 --max-tests 10"
     default: ""
@@ -25,7 +28,7 @@ runs:
       env:
         WB_PYTHON: ${{ inputs.python }}
         WB_ARGS: ${{ inputs.args }}
-        WB_BASE: ${{ github.event.pull_request.base.sha }}
+        WB_BASE: ${{ inputs.base || github.event.pull_request.base.sha }}
     - shell: bash
       if: inputs.comment == 'true' && github.event_name == 'pull_request'
       run: bash "$GITHUB_ACTION_PATH/action/comment.sh"

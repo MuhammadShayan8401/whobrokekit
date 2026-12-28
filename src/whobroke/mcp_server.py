@@ -73,7 +73,8 @@ def command_for(arguments, repo, python):
 def brief(result):
     output = result.get("output", {}).get("head", "")
     return {"test": result["test"], "verdict": result["verdict"], "reason": result["reason"],
-            "responsible_lines": result["culprits"], "failure_output": output[-1500:]}
+            "responsible_lines": result["culprits"], "next_step": result.get("next_step", ""),
+            "failure_output": output[-1500:]}
 
 
 def analyze(arguments, repo, python, build=command_for):

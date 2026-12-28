@@ -1,11 +1,13 @@
 """Markdown report for an issue or pull request."""
 
 
-def markdown(test, label, why, base, head, culprits, copied=()):
+def markdown(test, label, why, base, head, culprits, copied=(), hint=""):
     lines = [f"## WhoBrokeKit: {label.upper()}", "", why, "", f"Test: `{test}`", "",
              "| Commit | Passed | Failed | Errors |", "|---|---|---|---|"]
     for name, r in (("before", base), ("after", head)):
         lines.append(f"| {name} | {r.count('pass')} | {r.count('fail')} | {r.count('error')} |")
+    if hint:
+        lines += ["", f"**Next step:** {hint}"]
     if copied:
         lines += ["", "Gitignored files copied to both sides: " + ", ".join(f"`{n}`" for n in copied)]
     if culprits:

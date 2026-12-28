@@ -53,6 +53,8 @@ whobroke analyze    # check every failing test from your last commit
 > WhoBrokeKit runs your repository's code on your machine with no sandbox. Only use it on code you trust.
 
 ## GitHub Action
+Run `whobroke init` in your project to create the workflow below, then check its install steps.
+
 Comments on pull requests with which failures are new. Add `.github/workflows/whobroke.yml`:
 
 ```yaml
@@ -73,7 +75,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt pytest   # your project's install step
-      - uses: MuhammadShayan8401/whobrokekit@v0.6.3
+      - uses: MuhammadShayan8401/whobrokekit@v0.7.0
 ```
 
 For JavaScript, also add `actions/setup-node` and `npm ci`. It runs the pull request's code, so keep
@@ -189,6 +191,10 @@ as `npm ci` would delete your real packages.
 Temporary copies don't contain files such as `.env`. `--copy-ignored` adds them to both sides and
 reruns. Your code then runs with your real keys and addresses, so use it only on code you trust.
 Ignored build output is copied too, which can skew the "before" result. `setup.copy` picks exact files.
+
+## Accuracy
+On 31 rebuilt bugs from 7 pure-Python libraries, all three test scenarios gave the expected answer.
+These are easy cases, not a real-world success rate: see [the method and its limits](https://github.com/MuhammadShayan8401/whobrokekit/blob/main/benchmarks/README.md).
 
 ## Limits
 - `verify` checks the rest of the suite for pytest and the JavaScript runners it finds.

@@ -1,0 +1,409 @@
+[
+ {
+  "project": "pallets/click",
+  "fix": "7e2545f4d99bf0233020e6e1c04d2f4e2f46b259",
+  "test": "tests/test_options.py::test_option_names_collide_after_normalization[secondary]",
+  "source": [
+   "src/click/core.py"
+  ],
+  "noise": "src/click/__init__.py",
+  "good": "7e2545f4d99bf0233020e6e1c04d2f4e2f46b259",
+  "bug": "32b2769a97b09e5f966bf703b5dac0a0461bac4e",
+  "later": "28c41a70b08359dc7e1d42e6e8b778e5c2b3e4bf",
+  "harmless": "84650fed1eb96f7fda3f3ad13681c32b6c1d7aa6"
+ },
+ {
+  "project": "pallets/click",
+  "fix": "c53d3732b98c764932e146c007146ad402acb229",
+  "test": "tests/test_options.py::test_missing_envvar_sequence[-'--units']",
+  "source": [
+   "src/click/core.py"
+  ],
+  "noise": "src/click/__init__.py",
+  "good": "c53d3732b98c764932e146c007146ad402acb229",
+  "bug": "79b8cb1dc2f2b86fb18a322c51302177223c8082",
+  "later": "934877919c415c547e8cc3a0b172753c01bc1865",
+  "harmless": "517516b860fe10f03c1dd20cdb7c14881e766fed"
+ },
+ {
+  "project": "pallets/click",
+  "fix": "f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e",
+  "test": "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
+  "source": [
+   "src/click/utils.py"
+  ],
+  "noise": "src/click/__init__.py",
+  "good": "f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e",
+  "bug": "166e2871758446c7b51dd9585accbe723e72a9fd",
+  "later": "80d6a0ffe8e00e77f7dabd2ae1a9715a5b0e0a67",
+  "harmless": "728ef883aa86653c22ed11109eea636a090ef771"
+ },
+ {
+  "project": "pallets/click",
+  "fix": "f58ca3e81424a35626c8a475eb59ab95589008ce",
+  "test": "tests/test_utils/test_sentinel.py::test_parameter_duplication[pickle]",
+  "source": [
+   "src/click/_utils.py"
+  ],
+  "noise": "src/click/__init__.py",
+  "good": "f58ca3e81424a35626c8a475eb59ab95589008ce",
+  "bug": "a3d2ffccb75d37d2658e77cf637a92e2d87a01b4",
+  "later": "2ddc714013a6d183137ec65a116c5821de1f996e",
+  "harmless": "a6187da781df7336af6b659933e8478455196d25"
+ },
+ {
+  "project": "pallets/click",
+  "fix": "a6256bfb5971d5e58585fe7b6c656134e1ade5a4",
+  "test": "tests/test_termui.py::test_pipepager_less_detection_case_insensitive_on_windows",
+  "source": [
+   "src/click/_termui_impl.py"
+  ],
+  "noise": "src/click/__init__.py",
+  "good": "a6256bfb5971d5e58585fe7b6c656134e1ade5a4",
+  "bug": "09068bdd331d4e7c2d8eaf7bd7b469fd8b335294",
+  "later": "40d7ff33f5011b865b85412238d8e7586c09d183",
+  "harmless": "1f4592da75492716b9863a7ed18f4e4d566f5dda"
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "ce5e2cd0afebadb5dd732ee1c151824a0de8b5d4",
+  "test": "tests.py::SignerTestCase::test_sign_invalid_separator",
+  "source": [
+   "itsdangerous.py"
+  ],
+  "noise": null,
+  "good": "ce5e2cd0afebadb5dd732ee1c151824a0de8b5d4",
+  "bug": "017db54fa3938e3e75f0a18e385a52ba1beffbc7",
+  "later": "92170265c90fa76e7971a2c8b7141808db4100dc",
+  "harmless": "8e1116d4ebf1a919d30b795c9b1ead1a4668f0dc"
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "9c4f63cd68117f6677efe129fa73e56875b62a20",
+  "test": "tests.py::SignerTestCase::test_sign",
+  "source": [
+   "itsdangerous.py"
+  ],
+  "noise": null,
+  "good": "9c4f63cd68117f6677efe129fa73e56875b62a20",
+  "bug": "a5e52427546f89fcdeeeef3166dfa338ef3fdcb4",
+  "later": "fd60530d7f48b98112e85d88a82418824efcd553",
+  "harmless": "490916dc00449741bb494a8a093fbe16e5114ed5"
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "9981a90b46160ac71505cb790c4bda4ee037ebb4",
+  "test": "tests.py::PickleTimedSerializerTestCase::test_accepts_unicode",
+  "source": [
+   "itsdangerous.py"
+  ],
+  "noise": null,
+  "good": "9981a90b46160ac71505cb790c4bda4ee037ebb4",
+  "bug": "5bf5dad92bfad7925f73ba140cc2511c0ff266bf",
+  "later": "f93ad8537ee8b21cdb7cb717016aefbe9ca9d1cb",
+  "harmless": "4b83af7a3be7b9f81d551155ef4e511e9c0483d2"
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "9ef8a00ca7f149fb97dd5559702503171678ac19",
+  "test": "tests.py::TimedJSONWebSignatureSerializerTest::test_creating_a_token_adds_the_expiry_date",
+  "source": [
+   "itsdangerous.py"
+  ],
+  "noise": null,
+  "good": "9ef8a00ca7f149fb97dd5559702503171678ac19",
+  "bug": "e847bfe4857f2df5c6b4ecf709d6d44c4b735df8",
+  "later": "114c6bada346e323f9a7a175805540c2207852e3",
+  "harmless": "0e8ed3eef3a72d9618e395dbfacbbe20e802a21f"
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "188802ce86879aafc3472619ce82ae1768210d83",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_formatting",
+  "source": [
+   "markupsafe/__init__.py",
+   "markupsafe/_compat.py"
+  ],
+  "noise": "bench/bench_basic.py",
+  "good": "188802ce86879aafc3472619ce82ae1768210d83",
+  "bug": "c6cbdf2a2ce21643db5ea37944dcbd5bc714332c",
+  "later": "36fc6b127a2cceeeeb9b12f62700703831e5c63f",
+  "harmless": "0fa4d5dbe44d6210e26530282c0ede0240b3018e"
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "85488f43c3b2b0c8881ebccbccce17541f9e705d",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_mul",
+  "source": [
+   "markupsafe/__init__.py",
+   "markupsafe/_compat.py"
+  ],
+  "noise": "bench/bench_basic.py",
+  "good": "85488f43c3b2b0c8881ebccbccce17541f9e705d",
+  "bug": "431ea0abd7a9cdd08a80328f6fc219e031399fd2",
+  "later": "a8aba336991a7f547f1f6ae7643ff087079e36cb",
+  "harmless": "81d46e15ab9b2704dcdc82aab4b920cab4f87fec"
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "d11c25e2d7fb9e1223b342e58baaa0400992f208",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_splitting",
+  "source": [
+   "markupsafe/__init__.py"
+  ],
+  "noise": "bench/bench_basic.py",
+  "good": "d11c25e2d7fb9e1223b342e58baaa0400992f208",
+  "bug": "2bbad06910e58d6be0a3d9fca91ffbfc5236698b",
+  "later": "6fd46acf2689f3f9138419571224f1047a47571c",
+  "harmless": "d8aca2b98b9719aab1ec0e72fe0be17cf758e1af"
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "94e9fcad7b310867421f6a3047e179ab4bb02d49",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_tuple_interpol",
+  "source": [
+   "markupsafe/__init__.py"
+  ],
+  "noise": "bench/bench_basic.py",
+  "good": "94e9fcad7b310867421f6a3047e179ab4bb02d49",
+  "bug": "e3bf48fc573f74a0624ae7cca630fc53809cb931",
+  "later": "a40f8720ada97caeeb56b5f2c6ad351136532e21",
+  "harmless": "882825ccdd4a2f43a67a89eea017efcd0dfb5b89"
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "9cb9bf106364ece6ec66890398dc82a723c850de",
+  "test": "tests/test_more.py::SeekableTest::test_relative_seek_past_end",
+  "source": [
+   "more_itertools/more.py"
+  ],
+  "noise": "more_itertools/__init__.py",
+  "good": "9cb9bf106364ece6ec66890398dc82a723c850de",
+  "bug": "17fc420ba5a429b221812e098c7c8e4890528eaf",
+  "later": "05daa5521443f9e56b211fba4f511f587d97d442",
+  "harmless": "cee7cf636b91b9999a8f6fa9f01606346981e956"
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+  "test": "tests/test_more.py::ChunkedEvenTests::test_negative_chunk_size",
+  "source": [
+   "more_itertools/more.py"
+  ],
+  "noise": "more_itertools/__init__.py",
+  "good": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+  "bug": "845f71fc5e32e88259911fb024a33bf6b20cbf6f",
+  "later": "2021fd8d4aae652ac11cd0dd479495c4c1b4ac33",
+  "harmless": "f442925969e30c08aefc4672b908cf994b21615f"
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "af341af7fd98bd77246930eed7260ee64f83201e",
+  "test": "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+  "source": [
+   "more_itertools/more.py"
+  ],
+  "noise": "more_itertools/__init__.py",
+  "good": "af341af7fd98bd77246930eed7260ee64f83201e",
+  "bug": "7254028763d0879976c1d677c416ad0c6fc0039e",
+  "later": "ccaafd4c24924979f94b8bd85c3c5a466edb4e65",
+  "harmless": "7bb8878ac8edbbfd8c5d13e6dd345082f683e233"
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "e6ce1b0f65a57c459fc5004ad84158447b65b0ac",
+  "test": "tests/test_more.py::PeekableTests::test_slicing_negative_step_omitted_stop",
+  "source": [
+   "more_itertools/more.py"
+  ],
+  "noise": "more_itertools/__init__.py",
+  "good": "e6ce1b0f65a57c459fc5004ad84158447b65b0ac",
+  "bug": "76a1a9245977471de6996893241d1245a64e297c",
+  "later": "df954bfc1bc71a37c083c278806cf866c72fe370",
+  "harmless": "108fba06919c1d7314f991546891fcba8088f1c4"
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "71e070b35d8c136484e91189719c2a4eccd36fc3",
+  "test": "tests/test_more.py::AllUniqueTests::test_falsey_key_is_honoured",
+  "source": [
+   "more_itertools/more.py"
+  ],
+  "noise": "more_itertools/__init__.py",
+  "good": "71e070b35d8c136484e91189719c2a4eccd36fc3",
+  "bug": "ad30c6eeaac33309384d96e884cb0d12be142465",
+  "later": "9c6382116603efa422120201969f4bb25be6324d",
+  "harmless": "2853c08dac323893fe5f98cf073ab5273b6c6b5e"
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "7bf32526738fe837387bdedd4849a4a525c33a79",
+  "test": "tests/test_api_jws.py::TestJWS::test_decode_accepts_canonical_base64url_padding[Zg==-f]",
+  "source": [
+   "jwt/api_jws.py"
+  ],
+  "noise": "jwt/__init__.py",
+  "good": "7bf32526738fe837387bdedd4849a4a525c33a79",
+  "bug": "54e11734df52258bf7c4fb62915c65e7ad203a1c",
+  "later": "4295c88df0bd6f9077011952ef1fb8affe1a428f",
+  "harmless": "628a1e07a7b34943384497cdc80ad9f9888a67a4"
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "5fde08a6cf906aa7698de2d6391d88b73006b17b",
+  "test": "tests/test_api_jwt.py::TestJWT::test_decode_deeply_nested_payload_throws_decode_error",
+  "source": [
+   "jwt/api_jwt.py"
+  ],
+  "noise": "jwt/__init__.py",
+  "good": "5fde08a6cf906aa7698de2d6391d88b73006b17b",
+  "bug": "f075434edade616992c7b4a14b8ca2e56512a35f",
+  "later": "c037595b02c64123c3d9df942f12ce90150546be",
+  "harmless": "d5dcb3fea2ce613351b5f51ca3b8cef095058ffc"
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "793a30279584fcf2db889363b0db1f6d38d74e97",
+  "test": "tests/test_api_jwt.py::TestJWT::test_decode_raises_clean_error_if_claim_is_non_numeric_type[None-exp]",
+  "source": [
+   "jwt/api_jwt.py"
+  ],
+  "noise": "jwt/__init__.py",
+  "good": "793a30279584fcf2db889363b0db1f6d38d74e97",
+  "bug": "19f85acccf242c10259ed6cce913eb55a793a773",
+  "later": "9ce0097cb00b58cc3815b051baa258acffccdd1c",
+  "harmless": "800da19fd02457f8f6a6b24041eb833a3e64bbf8"
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "801cd128528c62d9b23fcd161d1a2e1c17982f95",
+  "test": "tests/test_algorithms.py::TestAlgorithms::test_hmac_prepare_key_rejects_deep_public_jwk_array",
+  "source": [
+   "jwt/algorithms.py"
+  ],
+  "noise": "jwt/__init__.py",
+  "good": "801cd128528c62d9b23fcd161d1a2e1c17982f95",
+  "bug": "6806c19cbae8979a0069566d6ceb77d245f4b453",
+  "later": "3b9b443350b0c36a5fecabd8242ecf5bec7c59b4",
+  "harmless": "476cafc8ba7abd24d9411e2eb2f55ca5f8faf956"
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "af8181ca0bec5e6b372fbba9afbe23702b787ceb",
+  "test": "tests/test_algorithms.py::TestAlgorithms::test_hmac_from_jwk_should_reject_empty_key",
+  "source": [
+   "jwt/algorithms.py"
+  ],
+  "noise": "jwt/__init__.py",
+  "good": "af8181ca0bec5e6b372fbba9afbe23702b787ceb",
+  "bug": "018ba20a2fdd7ef0c6aa04af00baaca05b53089e",
+  "later": "c536c86897514d4a2ab68deba399519225fd886f",
+  "harmless": "30a944b50120b9aef757021bd665a2c82b2cfba2"
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "922e7b2bfae226efa569b4441abbe7a0fb3d47de",
+  "test": "tests/test_fileutils.py::test_atomicsaver_flush_failure_cleans_up",
+  "source": [
+   "boltons/fileutils.py",
+   "boltons/namedutils.py",
+   "boltons/pathutils.py"
+  ],
+  "noise": "boltons/__init__.py",
+  "good": "922e7b2bfae226efa569b4441abbe7a0fb3d47de",
+  "bug": "6266d786a71c49df6dbca8c1ecb331b6263a4fe4",
+  "later": "e1b15140742d30e9119ebfdafb5a56358538ef70",
+  "harmless": "342835a901d8fcfbcd7c4f5aefe6aac426f4289d"
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "6270b5e35ed902859df6188970eec5bee5ab73d1",
+  "test": "tests/test_iterutils.py::TestRemap::test_namedtuple",
+  "source": [
+   "boltons/iterutils.py"
+  ],
+  "noise": "boltons/__init__.py",
+  "good": "6270b5e35ed902859df6188970eec5bee5ab73d1",
+  "bug": "117e1a5c9b15c17ac169194d96fe649be92a62ff",
+  "later": "bf4f1404e76c316cb1792b2589f4da781a2e0686",
+  "harmless": "9df32f4fd2f9fc2f4ef9e5c2d3dc2a3be38aae8e"
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "1e6c79503e0926a64618b840d009aab58e176abb",
+  "test": "tests/test_timeutils.py::test_daterange_month_step_clamps_day",
+  "source": [
+   "boltons/timeutils.py"
+  ],
+  "noise": "boltons/__init__.py",
+  "good": "1e6c79503e0926a64618b840d009aab58e176abb",
+  "bug": "6646d29d8ce396cf2cd500668e30f8096dfaf353",
+  "later": "b53a7d34c2c16c8186be2cddcdd04e7b05b06d1c",
+  "harmless": "fa59ea60cd6838069b98d622dce753ed59ad8d65"
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "f387b64c4b7c4267ea94bcfcd229923ab2f598ea",
+  "test": "tests/test_strutils.py::test_bytes2human",
+  "source": [
+   "boltons/strutils.py"
+  ],
+  "noise": "boltons/__init__.py",
+  "good": "f387b64c4b7c4267ea94bcfcd229923ab2f598ea",
+  "bug": "77e0b3932c817763b35baa1f01162d87f5f333d0",
+  "later": "69125b6f4d1fb41604cdf641063492eae74f5f8b",
+  "harmless": "3c31a3849d6aa525c1c96d6b32f0bd7a84f8500a"
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "d885f05e98bc327230cbc95f4ac676ee73668b89",
+  "test": "tests/test_ioutils.py::TestMultiFileReader::test_read_zero_and_negative",
+  "source": [
+   "boltons/ioutils.py"
+  ],
+  "noise": "boltons/__init__.py",
+  "good": "d885f05e98bc327230cbc95f4ac676ee73668b89",
+  "bug": "e9f9e8f07e04e966106a67e377a22eb066314905",
+  "later": "b6e9b881e720b96dc6e48899bc063093677c1519",
+  "harmless": "ef55455c85ff6e3d9a1cada5f8917bda84c66cad"
+ },
+ {
+  "project": "pytoolz/toolz",
+  "fix": "d2eba0374a452c2b18fe188b04527e22bda3548c",
+  "test": "toolz/tests/test_itertoolz.py::test_interpose_empty",
+  "source": [
+   "toolz/itertoolz.py"
+  ],
+  "noise": "doc/source/conf.py",
+  "good": "d2eba0374a452c2b18fe188b04527e22bda3548c",
+  "bug": "c4268bc1373c710508653c8586a9afaad57a3c58",
+  "later": "cb4a354cc005bbc0d04b967d98ce6a17fb092ca7",
+  "harmless": "820ebc775e9764baadabc0dca73706160f672959"
+ },
+ {
+  "project": "pytoolz/toolz",
+  "fix": "5a7e078c941c990dcaca53ac6920e5d5c0b1475f",
+  "test": "toolz/tests/test_itertoolz.py::test_partition_all",
+  "source": [
+   "toolz/itertoolz.py"
+  ],
+  "noise": "doc/source/conf.py",
+  "good": "5a7e078c941c990dcaca53ac6920e5d5c0b1475f",
+  "bug": "fa9369fa62f815c0cc4dbb22f8a022019ba88fc9",
+  "later": "47fcd8400d88b986b3e0a70a8a04a00ab00aae7e",
+  "harmless": "14d970bd888d09a227c0c09e884ef873f47a786c"
+ },
+ {
+  "project": "pytoolz/toolz",
+  "fix": "a69f8a5c9d80b193fce84f5f126d09f4d3108338",
+  "test": "toolz/tests/test_itertoolz.py::test_accumulate",
+  "source": [
+   "toolz/itertoolz.py"
+  ],
+  "noise": "doc/source/conf.py",
+  "good": "a69f8a5c9d80b193fce84f5f126d09f4d3108338",
+  "bug": "ee749e717f205cdf36fc699e06a9a8781f866988",
+  "later": "25673c87faaf67d572cffbf26a730bcf2a73ae79",
+  "harmless": "850744b3ecd13cfd0fbb22f2e9646922d5352c7f"
+ }
+]

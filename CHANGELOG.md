@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+- `whobroke init` creates the GitHub workflow and an example config
+- Unsure and flaky verdicts suggest a next step
+- Accuracy measured on 31 real bugs, with its limits, in `benchmarks/`
+- The GitHub Action is tested in CI and has a new `base` input
+- Added `SECURITY.md`
+
 ## 0.6.3
 - New README with a banner; purple Marketplace icon
 

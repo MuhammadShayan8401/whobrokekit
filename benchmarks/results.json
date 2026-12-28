@@ -1,0 +1,653 @@
+[
+ {
+  "project": "pallets/click",
+  "fix": "7e2545f4d9",
+  "test": "tests/test_options.py::test_option_names_collide_after_normalization[secondary]",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/click",
+  "fix": "c53d3732b9",
+  "test": "tests/test_options.py::test_missing_envvar_sequence[-'--units']",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/click",
+  "fix": "f67c2bb6c2",
+  "test": "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/click",
+  "fix": "f58ca3e814",
+  "test": "tests/test_utils/test_sentinel.py::test_parameter_duplication[pickle]",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/click",
+  "fix": "a6256bfb59",
+  "test": "tests/test_termui.py::test_pipepager_less_detection_case_insensitive_on_windows",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "ce5e2cd0af",
+  "test": "tests.py::SignerTestCase::test_sign_invalid_separator",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "9c4f63cd68",
+  "test": "tests.py::SignerTestCase::test_sign",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "9981a90b46",
+  "test": "tests.py::PickleTimedSerializerTestCase::test_accepts_unicode",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/itsdangerous",
+  "fix": "9ef8a00ca7",
+  "test": "tests.py::TimedJSONWebSignatureSerializerTest::test_creating_a_token_adds_the_expiry_date",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "188802ce86",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_formatting",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "85488f43c3",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_mul",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "d11c25e2d7",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_splitting",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pallets/markupsafe",
+  "fix": "94e9fcad7b",
+  "test": "markupsafe/tests.py::MarkupTestCase::test_tuple_interpol",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "9cb9bf1063",
+  "test": "tests/test_more.py::SeekableTest::test_relative_seek_past_end",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "fbd55137fe",
+  "test": "tests/test_more.py::ChunkedEvenTests::test_negative_chunk_size",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "af341af7fd",
+  "test": "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "e6ce1b0f65",
+  "test": "tests/test_more.py::PeekableTests::test_slicing_negative_step_omitted_stop",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "more-itertools/more-itertools",
+  "fix": "71e070b35d",
+  "test": "tests/test_more.py::AllUniqueTests::test_falsey_key_is_honoured",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "7bf3252673",
+  "test": "tests/test_api_jws.py::TestJWS::test_decode_accepts_canonical_base64url_padding[Zg==-f]",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "5fde08a6cf",
+  "test": "tests/test_api_jwt.py::TestJWT::test_decode_deeply_nested_payload_throws_decode_error",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "793a302795",
+  "test": "tests/test_api_jwt.py::TestJWT::test_decode_raises_clean_error_if_claim_is_non_numeric_type[None-exp]",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "801cd12852",
+  "test": "tests/test_algorithms.py::TestAlgorithms::test_hmac_prepare_key_rejects_deep_public_jwk_array",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "jpadilla/pyjwt",
+  "fix": "af8181ca0b",
+  "test": "tests/test_algorithms.py::TestAlgorithms::test_hmac_from_jwk_should_reject_empty_key",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "922e7b2bfa",
+  "test": "tests/test_fileutils.py::test_atomicsaver_flush_failure_cleans_up",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "6270b5e35e",
+  "test": "tests/test_iterutils.py::TestRemap::test_namedtuple",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "1e6c79503e",
+  "test": "tests/test_timeutils.py::test_daterange_month_step_clamps_day",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "f387b64c4b",
+  "test": "tests/test_strutils.py::test_bytes2human",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "mahmoud/boltons",
+  "fix": "d885f05e98",
+  "test": "tests/test_ioutils.py::TestMultiFileReader::test_read_zero_and_negative",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pytoolz/toolz",
+  "fix": "d2eba0374a",
+  "test": "toolz/tests/test_itertoolz.py::test_interpose_empty",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pytoolz/toolz",
+  "fix": "5a7e078c94",
+  "test": "toolz/tests/test_itertoolz.py::test_partition_all",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ },
+ {
+  "project": "pytoolz/toolz",
+  "fix": "a69f8a5c9d",
+  "test": "toolz/tests/test_itertoolz.py::test_accumulate",
+  "introduced": {
+   "expected": "related",
+   "got": "related",
+   "reason": "Passes before the change and fails after it."
+  },
+  "lines": "right",
+  "already_failing": {
+   "expected": "unrelated",
+   "got": "unrelated",
+   "reason": "Already failing before the change."
+  },
+  "harmless": {
+   "expected": "unsure",
+   "got": "unsure",
+   "reason": "The failure did not reproduce on the new commit."
+  }
+ }
+]
