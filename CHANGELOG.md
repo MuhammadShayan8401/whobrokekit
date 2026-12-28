@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.3
+- New README with a banner; purple Marketplace icon
+
 ## 0.6.2
 Fixes wrong or unclear verdicts:
 - `--base` compares with where your branch split off, so later changes on main are not blamed on you
