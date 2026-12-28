@@ -25,12 +25,10 @@ No AI key, server or account.
 
 ## Why WhoBrokeKit
 
-| | |
-|---|---|
-| 🔬 **Evidence, not guesses** | Verdicts come from real test runs |
-| 🎯 **Finds the lines** | Undoes parts of your diff until the test passes |
-| 🤷 **Says when unsure** | Flaky tests and setup problems are flagged |
-| 🧰 **Fits your workflow** | Command line, pull requests and AI assistants |
+- **Evidence, not guesses.** Verdicts come from real test runs.
+- **Finds the lines.** It undoes parts of your diff until the test passes.
+- **Says when it is unsure,** and suggests what to try next.
+- **Fits your workflow:** command line, pull requests and AI coding assistants.
 
 Works with **pytest**, **Vitest** and **Jest**.
 
@@ -46,6 +44,7 @@ Then, inside your own project:
 
 ```
 whobroke doctor     # check your setup
+whobroke init       # create the GitHub workflow and an example config
 whobroke analyze    # check every failing test from your last commit
 ```
 
@@ -204,14 +203,14 @@ These are easy cases, not a real-world success rate: see [the method and its lim
 
 ## Roadmap
 - Sandboxed runs with Docker
-- Better handling of setup problems
+- Better detection of setup problems
 - Faster search on large changes
 
 ## Contributing
 Bug reports with the command and its output are very welcome: [open an issue](https://github.com/MuhammadShayan8401/whobrokekit/issues).
 See [CONTRIBUTING.md](https://github.com/MuhammadShayan8401/whobrokekit/blob/main/CONTRIBUTING.md) to send a pull request.
 
-If WhoBrokeKit saved you time, a ⭐ helps others find it.
+If WhoBrokeKit saved you time, a star helps others find it.
 
 ## License
 [MIT](https://github.com/MuhammadShayan8401/whobrokekit/blob/main/LICENSE) © 2026 Muhammad Shayan Ahmed
