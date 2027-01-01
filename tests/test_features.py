@@ -30,6 +30,14 @@ def test_uncommitted_work_and_report(tmp_path):
     assert status(repo) == before  # nothing was staged or committed
 
 
+def test_doctor_names_broken_toml_only_once(tmp_path, capsys):
+    make_repo(tmp_path, BAD)
+    (tmp_path / "whobroke.toml").write_text("[setup\n")
+    assert main(["doctor", "--repo", str(tmp_path)]) != 0
+    output = capsys.readouterr().out
+    assert output.count("whobroke.toml:") == 1
+
+
 def test_setup_commands_run_in_each_checkout(tmp_path):
     make_repo(tmp_path, BAD)
     (tmp_path / "test_app.py").write_text(
