@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1
+- Errors in `whobroke.toml` now name the file. Thanks to @MakaBaka67.
+
 ## 0.7.0
 - `whobroke init` creates the GitHub workflow and an example config
 - Unsure and flaky verdicts suggest a next step
