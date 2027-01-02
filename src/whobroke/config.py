@@ -16,7 +16,10 @@ class SetupError(Exception):
 
 def load_config(root):
     path = Path(root) / "whobroke.toml"
-    data = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except tomllib.TOMLDecodeError as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
     setup = data.get("setup", {})
     config = {"run": setup.get("run", []), "teardown": setup.get("teardown", []), "copy": setup.get("copy", []),
               "timeout": setup.get("timeout", 600),

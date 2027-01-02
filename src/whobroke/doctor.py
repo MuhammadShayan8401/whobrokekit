@@ -39,7 +39,7 @@ def doctor(repo, python):
         load_config(root)
         check(True, "whobroke.toml (optional)", "")
     except ValueError as e:
-        check(False, "whobroke.toml", str(e))
+        check(False, "whobroke.toml", str(e).removeprefix("whobroke.toml: "))
     found = resolve_python(python)
     has_pytest = bool(found) and works(found, "-m", "pytest", "--version")
     check(has_pytest, "pytest (Python tests)", f"{python} -m pip install pytest", required=False)
